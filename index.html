@@ -1243,7 +1243,9 @@ const SUPABASE_ANON_KEY = "";
     try {
       const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
         method, signal: ctl.signal, body: body && JSON.stringify(body),
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json", ...headers },
+        // Legacy "anon" keys are JWTs (eyJ...) and also go in Authorization; new "publishable" keys (sb_publishable_...) only need apikey.
+        headers: { apikey: SUPABASE_ANON_KEY, ...(SUPABASE_ANON_KEY.startsWith("eyJ") ? { Authorization: `Bearer ${SUPABASE_ANON_KEY}` } : {}),
+                   "Content-Type": "application/json", ...headers },
       });
       if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
       return r;
