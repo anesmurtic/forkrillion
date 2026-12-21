@@ -412,12 +412,13 @@
     // scoreboard text
     {
       const [bx, by] = toS(STAD.x + STAD.rx - 29, STAD.y - STAD.ry - 28);
-      const msgs = ["FORKS UP", "GO DEVILS", "SUN DEVILS"], msg = msgs[Math.floor(t / 4000) % 3];
+      const msgs = ["FORKS UP", "GO DEVILS", "SUN DEVILS"], msg = msgs[Math.abs(Math.floor(t / 4000)) % 3];
       ctx.save(); ctx.beginPath(); ctx.rect(bx, by, 32, 13); ctx.clip();
-      ctx.fillStyle = "#1c0c06"; ctx.fillRect(bx, by, 32, 13);
-      const w = msg.length * 4, off = Math.round(32 - ((t / 60) % (w + 34)));
-      text(ctx, msg, bx + off, by + 4, Math.floor(t / 300) % 2 ? "#FFC627" : "#ffd98a");
-      ctx.restore();
+      try {
+        ctx.fillStyle = "#1c0c06"; ctx.fillRect(bx, by, 32, 13);
+        const w = msg.length * 4, off = Math.round(32 - ((t / 60) % (w + 34)));
+        text(ctx, msg, bx + off, by + 4, Math.floor(t / 300) % 2 ? "#FFC627" : "#ffd98a");
+      } finally { ctx.restore(); }
     }
     // lake shimmer + reflections
     for (let i = 0; i < 46; i++) {
@@ -526,13 +527,16 @@
   }
   function frame(now) {
     raf = requestAnimationFrame(frame);
-    const t = now - t0;
+    const t = Math.max(0, now - t0);           // the first frame can be stamped slightly before init
     const speed = Math.max(.9, (sTarget - sCur) * .045);
     if (sCur < sTarget) sCur = Math.min(sTarget, sCur + speed); else if (sCur > sTarget) sCur = sTarget;
     const [tx, ty] = camTarget(pointAt(sCur));
     cam.x += (tx - cam.x) * .06; cam.y += (ty - cam.y) * .06;
-    sky(); stars(t); sunAndRanges(t); blitWorld(); dynamic(t); if (showRuler) ruler();
-    drawDevil(t); particles();
+    // Draw inside save/restore so a bad frame can never leave a clip or style stuck for later frames
+    ctx.save();
+    try { sky(); stars(t); sunAndRanges(t); blitWorld(); dynamic(t); if (showRuler) ruler(); drawDevil(t); particles(); }
+    catch (e) { if (!frame.warned) { frame.warned = true; console.warn("scene frame error", e); } }
+    finally { ctx.restore(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; }
   }
 
   function resize() {
