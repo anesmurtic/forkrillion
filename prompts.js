@@ -3,7 +3,8 @@
 // Each prompt: { q: "prompt text", answers: [ [tier, "Display name", "alias1", "alias2", ...], ... ] }
 // tier = how rare/deep-cut the answer is: 1 = everyone says it (10 pts) ... 5 = true deep cut (100 pts).
 // Aliases are matched case-insensitively, ignoring punctuation, with small typo tolerance.
-// To add new daily content, just append prompts to this list. The game rotates through all of them.
+// Add new prompts at the end. Keep every prompt about ASU itself, not just general Arizona trivia.
+// Never delete a prompt that has been played: mark it retired: true instead (see schedule.js).
 
 window.ASU_PROMPTS = [
   {
@@ -418,7 +419,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name a U.S. state that borders Arizona (where many Sun Devils road-trip)",
+    retired: true, q: "Name a U.S. state that borders Arizona (where many Sun Devils road-trip)",
     answers: [
       [1, "California", "california", "ca"],
       [1, "Nevada", "nevada", "nv"],
@@ -501,7 +502,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name a city in the Phoenix metro area",
+    retired: true, q: "Name a city in the Phoenix metro area",
     answers: [
       [1, "Phoenix", "phoenix"],
       [1, "Tempe", "tempe"],
@@ -526,7 +527,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name a desert plant you'll see around ASU",
+    retired: true, q: "Name a desert plant you'll see around ASU",
     answers: [
       [1, "Saguaro", "saguaro", "saguaro cactus"],
       [1, "Palm tree", "palm", "palm tree", "palms", "date palm", "fan palm"],
@@ -546,7 +547,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name a pro sports team that plays (or played) in the Phoenix area",
+    retired: true, q: "Name a pro sports team that plays (or played) in the Phoenix area",
     answers: [
       [1, "Phoenix Suns", "suns", "phoenix suns"],
       [1, "Arizona Cardinals", "cardinals", "arizona cardinals"],
@@ -558,7 +559,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name an MLB team that holds spring training in the Phoenix area (Cactus League)",
+    retired: true, q: "Name an MLB team that holds spring training in the Phoenix area (Cactus League)",
     answers: [
       [1, "Chicago Cubs", "cubs", "chicago cubs"],
       [1, "Arizona Diamondbacks", "diamondbacks", "dbacks", "d backs"],
@@ -599,7 +600,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name a college or university in Arizona other than ASU",
+    retired: true, q: "Name a college or university in Arizona other than ASU",
     answers: [
       [1, "University of Arizona", "university of arizona", "u of a", "uofa", "ua", "arizona"],
       [1, "Northern Arizona University", "northern arizona", "nau"],
@@ -618,7 +619,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name an animal of the Sonoran Desert",
+    retired: true, q: "Name an animal of the Sonoran Desert",
     answers: [
       [1, "Coyote", "coyote", "coyotes"],
       [1, "Rattlesnake", "rattlesnake", "rattlesnakes", "snake", "diamondback"],
@@ -640,7 +641,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name a hike within an hour of ASU's Tempe campus",
+    retired: true, q: "Name a hike within an hour of ASU's Tempe campus",
     answers: [
       [1, "Camelback Mountain", "camelback", "camelback mountain", "echo canyon", "cholla trail"],
       [1, "A Mountain (Hayden Butte)", "a mountain", "hayden butte"],
@@ -658,7 +659,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name a popular day trip from Tempe",
+    retired: true, q: "Name a popular day trip from Tempe",
     answers: [
       [1, "Sedona", "sedona"],
       [1, "Grand Canyon", "grand canyon"],
@@ -679,7 +680,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name one of Arizona's \"Five C's\"",
+    retired: true, q: "Name one of Arizona's \"Five C's\"",
     answers: [
       [1, "Copper", "copper"],
       [2, "Cattle", "cattle", "cows", "beef"],
@@ -715,7 +716,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name a major sports or concert venue in the Phoenix area",
+    retired: true, q: "Name a major sports or concert venue in the Phoenix area",
     answers: [
       [1, "State Farm Stadium", "state farm stadium", "state farm", "university of phoenix stadium"],
       [1, "Chase Field", "chase field", "bank one ballpark", "bob"],
@@ -763,7 +764,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name a big annual (or famous) event in the Phoenix area",
+    retired: true, q: "Name a big annual (or famous) event in the Phoenix area",
     answers: [
       [1, "WM Phoenix Open", "phoenix open", "wm phoenix open", "waste management open", "waste management"],
       [1, "Fiesta Bowl", "fiesta bowl"],
@@ -781,7 +782,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name a freeway in the Phoenix area",
+    retired: true, q: "Name a freeway in the Phoenix area",
     answers: [
       [1, "I-10", "i 10", "i10", "interstate 10", "10"],
       [1, "Loop 101", "101", "loop 101"],
@@ -846,7 +847,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name an official Arizona state symbol",
+    retired: true, q: "Name an official Arizona state symbol",
     answers: [
       [1, "Saguaro blossom (state flower)", "saguaro blossom", "saguaro", "saguaro flower"],
       [2, "Cactus wren (state bird)", "cactus wren", "wren"],
@@ -896,7 +897,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name a coffee shop chain popular with ASU students",
+    retired: true, q: "Name a coffee shop chain popular with ASU students",
     answers: [
       [1, "Starbucks", "starbucks", "sbux"],
       [1, "Dutch Bros", "dutch bros", "dutch brothers", "dutch"],
@@ -909,7 +910,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name a restaurant chain founded in Arizona",
+    retired: true, q: "Name a restaurant chain founded in Arizona",
     answers: [
       [1, "Cold Stone Creamery", "cold stone", "coldstone", "cold stone creamery"],
       [2, "P.F. Chang's", "pf changs", "pf chang", "p f changs"],
@@ -926,7 +927,7 @@ window.ASU_PROMPTS = [
     ],
   },
   {
-    q: "Name a mountain or butte you can see from ASU's Tempe campus",
+    retired: true, q: "Name a mountain or butte you can see from ASU's Tempe campus",
     answers: [
       [1, "A Mountain (Hayden Butte)", "a mountain", "hayden butte", "tempe butte"],
       [1, "Camelback Mountain", "camelback"],
@@ -962,6 +963,177 @@ window.ASU_PROMPTS = [
       [4, "Frank Kush Field", "frank kush field", "kush field"],
       [4, "Packard Stadium", "packard", "packard stadium"],
       [5, "ASU Activity Center", "activity center", "asu activity center", "university activity center"],
+    ],
+  },
+  {
+    q: "Name an ASU quarterback (any era)",
+    answers: [
+      [1, "Jayden Daniels (started at ASU, won the Heisman at LSU)", "jayden daniels", "daniels", "jayden"],
+      [1, "Jake Plummer (led ASU to the 1997 Rose Bowl)", "jake plummer", "plummer", "jake the snake"],
+      [2, "Sam Leavitt (2024 Big 12 champs)", "sam leavitt", "leavitt"],
+      [2, "Brock Osweiler", "brock osweiler", "osweiler"],
+      [2, "Danny White", "danny white"],
+      [3, "Rudy Carpenter", "rudy carpenter", "carpenter"],
+      [3, "Andrew Walter", "andrew walter"],
+      [3, "Taylor Kelly", "taylor kelly"],
+      [3, "Manny Wilkins", "manny wilkins", "wilkins"],
+      [4, "Mike Bercovici", "mike bercovici", "bercovici"],
+      [4, "Sam Keller", "sam keller", "keller"],
+      [4, "Emory Jones", "emory jones"],
+      [4, "Trenton Bourguet", "trenton bourguet", "bourguet"],
+      [4, "Mark Malone", "mark malone", "malone"],
+      [5, "Jeff Van Raaphorst (1987 Rose Bowl MVP)", "jeff van raaphorst", "van raaphorst"],
+      [5, "Paul Justin", "paul justin"],
+      [5, "Steven Threet", "steven threet", "threet"],
+    ],
+  },
+  {
+    q: "Name an ASU head coach outside football and men's basketball (any era)",
+    answers: [
+      [1, "Charli Turner Thorne (women's basketball)", "charli turner thorne", "turner thorne", "charli"],
+      [1, "Bob Bowman (swimming, Michael Phelps' coach)", "bob bowman", "bowman"],
+      [2, "Willie Bloomquist (baseball)", "willie bloomquist", "bloomquist"],
+      [2, "Natasha Adair (women's basketball)", "natasha adair", "adair"],
+      [2, "Greg Powers (hockey)", "greg powers", "powers"],
+      [3, "Bobby Winkles (baseball, 3 national titles)", "bobby winkles", "winkles"],
+      [3, "Jim Brock (baseball, 2 national titles)", "jim brock", "brock"],
+      [3, "Pat Murphy (baseball)", "pat murphy", "murphy"],
+      [3, "Tracy Smith (baseball)", "tracy smith"],
+      [4, "Clint Myers (softball, 2008 and 2011 titles)", "clint myers", "myers"],
+      [4, "Trisha Ford (softball)", "trisha ford", "ford"],
+      [5, "Linda Vollstedt (women's golf dynasty)", "linda vollstedt", "vollstedt"],
+      [5, "Mona Plummer (swimming; the aquatic center's namesake)", "mona plummer"],
+    ],
+  },
+  {
+    q: "Name a mall, walkway or lawn on ASU's Tempe campus",
+    answers: [
+      [1, "Palm Walk", "palm walk", "palm"],
+      [2, "Hayden Lawn", "hayden lawn"],
+      [2, "Cady Mall", "cady mall", "cady"],
+      [3, "Orange Mall", "orange mall", "orange"],
+      [3, "Tyler Mall", "tyler mall", "tyler"],
+      [4, "Alumni Lawn", "alumni lawn"],
+      [5, "Forest Mall", "forest mall", "forest"],
+    ],
+  },
+  {
+    q: "Name a big intro class at ASU (by name or course code)",
+    answers: [
+      [1, "ASU 101", "asu 101", "asu101"],
+      [1, "ENG 101/102 (First-Year Composition)", "eng 101", "eng 102", "english 101", "english composition", "first year composition", "freshman english"],
+      [2, "MAT 117 (College Algebra)", "mat 117", "college algebra"],
+      [2, "MAT 265 (Calculus I)", "mat 265", "calc 1", "calculus 1", "calculus"],
+      [2, "CSE 110 (Principles of Programming)", "cse 110", "intro to programming", "principles of programming"],
+      [2, "PSY 101 (Intro to Psychology)", "psy 101", "intro to psychology", "intro psych", "psychology"],
+      [3, "CHM 113 (General Chemistry)", "chm 113", "gen chem", "general chemistry", "chemistry"],
+      [3, "BIO 181 (General Biology)", "bio 181", "general biology", "biology"],
+      [3, "ECN 211/212 (Micro/Macroeconomics)", "ecn 211", "ecn 212", "microeconomics", "macroeconomics", "economics", "micro", "macro"],
+      [3, "PHY 121 (University Physics I)", "phy 121", "physics"],
+      [4, "FSE 100 (Intro to Engineering)", "fse 100", "intro to engineering"],
+      [4, "STP 226 (Elements of Statistics)", "stp 226", "statistics", "stats"],
+      [4, "ACC 231 (Accounting)", "acc 231", "accounting"],
+      [5, "CSE 205 (Object-Oriented Programming)", "cse 205", "object oriented programming"],
+      [5, "MAT 243 (Discrete Math)", "mat 243", "discrete math", "discrete mathematics"],
+    ],
+  },
+  {
+    q: "Name an ASU student organization or spirit group",
+    answers: [
+      [1, "Sun Devil Marching Band", "marching band", "sun devil marching band", "band"],
+      [1, "Undergraduate Student Government (USG)", "usg", "student government", "undergraduate student government"],
+      [2, "Devils' Advocates (campus tour guides)", "devils advocates", "tour guides"],
+      [2, "Programming and Activities Board (PAB)", "pab", "programming and activities board"],
+      [2, "Spirit Squad (cheer and dance)", "spirit squad", "cheer", "cheerleaders", "dance team"],
+      [3, "The State Press (student newspaper)", "state press", "the state press"],
+      [3, "Blaze Radio (student radio)", "blaze radio", "blaze"],
+      [3, "Fraternity and sorority life", "greek life", "fraternity", "sorority", "ifc", "panhellenic"],
+      [4, "Changemaker Central", "changemaker", "changemaker central"],
+      [4, "Sun Devil Hype Squad", "hype squad", "sun devil hype squad"],
+      [4, "Pep Band", "pep band"],
+    ],
+  },
+  {
+    q: "Name a conference ASU has been a member of",
+    answers: [
+      [1, "Big 12 (since 2024)", "big 12", "big twelve", "big xii"],
+      [1, "Pac-12", "pac 12", "pac12", "pac twelve"],
+      [2, "Pac-10 (joined 1978)", "pac 10", "pac10", "pac ten", "pac 8", "pac eight"],
+      [3, "Western Athletic Conference (founding member, 1962)", "wac", "western athletic conference", "western athletic"],
+      [4, "Border Conference", "border conference", "border"],
+      [5, "NCHC (hockey)", "nchc", "national collegiate hockey conference"],
+    ],
+  },
+  {
+    q: "Name a dining hall or place to eat on ASU's Tempe campus",
+    answers: [
+      [1, "Barrett Dining Center", "barrett dining", "barrett"],
+      [1, "Memorial Union food court", "mu", "memorial union", "food court"],
+      [2, "Tooker House Dining", "tooker", "tooker dining", "tooker house"],
+      [2, "Hassayampa Dining", "hassayampa", "hassay", "hassay dining"],
+      [3, "Manzanita Dining", "manzanita", "manzy", "manzy dining"],
+      [3, "Chick-fil-A", "chick fil a", "chickfila", "chick"],
+      [3, "Panda Express", "panda express", "panda"],
+      [4, "P.O.D. Market", "pod market", "pod", "p o d"],
+    ],
+  },
+  {
+    q: "Name something about the ASU vs. Arizona rivalry",
+    answers: [
+      [1, "Territorial Cup (oldest rivalry trophy in college football, from 1899)", "territorial cup", "territorial"],
+      [1, "Arizona Wildcats", "wildcats", "arizona wildcats", "u of a", "uofa", "ua", "u of arizona", "university of arizona"],
+      [2, "Duel in the Desert", "duel in the desert", "duel"],
+      [2, "Tucson", "tucson"],
+      [3, "Wilbur the Wildcat", "wilbur", "wilbur the wildcat", "wilma"],
+      [3, "\"Bear Down\" (UA's motto)", "bear down"],
+      [4, "Guarding the A from vandals", "guarding the a", "guard the a", "painting the a"],
+      [4, "Rivalry week", "rivalry week", "rivalry game"],
+      [5, "Played since 1899", "1899"],
+    ],
+  },
+  {
+    q: "Name something at ASU with \"Sun\" or \"Sun Devil\" in its name",
+    answers: [
+      [1, "Sun Devil Stadium", "sun devil stadium"],
+      [1, "Sun Card (student ID)", "sun card", "suncard", "student id"],
+      [2, "Sun Devil Fitness Complex (SDFC)", "sun devil fitness complex", "sdfc", "fitness complex"],
+      [2, "Sun Devil Marching Band", "sun devil marching band"],
+      [2, "Sun Devil Athletics", "sun devil athletics"],
+      [3, "Sun Devil Campus Stores", "sun devil campus stores", "campus store", "bookstore"],
+      [3, "Sun Devil Rewards (app)", "sun devil rewards", "rewards"],
+      [3, "Sun Devil Welcome", "sun devil welcome", "welcome"],
+      [4, "Sun Devil Club (athletics donors)", "sun devil club"],
+      [4, "SunDevilSync (club directory)", "sundevilsync", "sun devil sync"],
+      [5, "Sun Devil Send Offs", "send offs", "sun devil send offs", "send off"],
+    ],
+  },
+  {
+    q: "Name an app or website every ASU student uses",
+    answers: [
+      [1, "My ASU", "my asu", "myasu"],
+      [1, "Canvas", "canvas"],
+      [2, "Zoom", "zoom"],
+      [2, "ASU Mobile app", "asu mobile", "asu app", "asu mobile app"],
+      [3, "Handshake (jobs)", "handshake"],
+      [3, "Sun Devil Rewards", "sun devil rewards"],
+      [4, "SunDevilSync", "sundevilsync", "sun devil sync"],
+      [4, "Adobe Creative Cloud (free for students)", "adobe", "creative cloud", "adobe creative cloud"],
+      [5, "ASU Library One Search", "library one search", "one search"],
+    ],
+  },
+  {
+    q: "Name an ASU sustainability effort or fact",
+    answers: [
+      [1, "Solar panels", "solar", "solar panels", "solar power"],
+      [1, "Recycling / Zero Waste", "recycling", "recycle", "zero waste"],
+      [2, "School of Sustainability (first in the U.S., 2006)", "school of sustainability", "sustainability school", "sustainability major"],
+      [2, "Water refill stations", "water refill", "refill stations", "water bottle refill", "hydration stations"],
+      [3, "Composting", "compost", "composting"],
+      [3, "U-Pass (transit pass)", "u pass", "upass", "transit pass", "bus pass", "light rail"],
+      [3, "Global Futures Laboratory", "global futures", "global futures laboratory", "global futures lab"],
+      [4, "Bike Valet", "bike valet", "bikes", "biking"],
+      [4, "Carbon neutrality goal", "carbon neutral", "carbon neutrality", "net zero"],
+      [5, "STARS Platinum sustainability rating", "stars platinum", "stars"],
     ],
   },
 ];

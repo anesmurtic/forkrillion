@@ -2,237 +2,308 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sun Devil Summit · daily ASU deep-cut trivia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Forkrillion · the daily ASU deep-cut climb</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<meta name="description" content="Sun Devil Summit: a daily ASU deep-cut trivia climb. 7 prompts, 25 seconds each. Rarer answers score more.">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<meta name="description" content="Forkrillion: the daily ASU deep-cut trivia climb up A Mountain. 7 prompts, 25 seconds each. Rarer answers climb higher.">
+<meta name="theme-color" content="#1a0710">
 <style>
   :root {
-    --maroon: #8C1D40; --maroon-dk: #5a1029; --gold: #FFC627; --ink: #1b1014; --cream: #fff8e6;
-    --t1: #b9a98a; --t2: #e0b24a; --t3: #f08a24; --t4: #e0503a; --t5: #c7339a;
+    --maroon: #8C1D40; --maroon-dk: #4a0f24; --gold: #FFC627; --ink: #140a0f; --cream: #fff6e3;
+    --panel: rgba(20, 10, 16, .86); --line: rgba(255, 198, 39, .55);
+    --px: "Press Start 2P", ui-monospace, monospace; --sk: "Silkscreen", "Press Start 2P", monospace; --mono: "Space Mono", ui-monospace, Consolas, monospace;
   }
   * { box-sizing: border-box; min-width: 0; }
-  html, body { margin: 0; min-height: 100%; }
-  body {
-    font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-    color: var(--cream);
-    background: linear-gradient(#2a0d1f 0%, #6b1636 38%, #c2452f 62%, #f59a3b 78%, #ffcf6b 90%) fixed;
-    overflow-x: hidden;
-  }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: var(--mono); color: var(--cream); background: #1a0710; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
   #world { position: fixed; left: 0; top: 0; z-index: 0; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; }
-  .px { font-family: "Press Start 2P", ui-monospace, monospace; }
-
-  main { position: relative; z-index: 1; max-width: 560px; margin: 0 auto; padding: 16px 16px 24px; text-align: center;
-         min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
-  @media (max-width: 640px) { main { padding-top: 54px; } }
-  .stage { flex: 1 0 34vh; }          /* open sky where the climber shows */
-  body.playing .stage { flex-basis: 42vh; }
-  h1 { font-family: "Press Start 2P", ui-monospace, monospace; font-size: clamp(22px, 6.4vw, 46px); letter-spacing: .04em; margin: 10px 0 10px; line-height: 1.15;
-       color: var(--gold); text-shadow: 3px 3px 0 var(--maroon-dk), 6px 6px 0 rgba(0,0,0,.35); }
-  .climbChip { align-self: center; display: inline-flex; gap: 12px; font-family: "Press Start 2P", ui-monospace, monospace; font-size: 10px; color: var(--gold);
-       background: rgba(27,16,20,.75); border: 2px solid var(--gold); padding: 6px 10px; box-shadow: 3px 3px 0 var(--maroon-dk); }
-  /* How to play */
-  details.howto { margin: 0 auto 14px; max-width: 420px; }
-  details.howto summary { cursor: pointer; list-style: none; display: inline-block; font-size: 13px; letter-spacing: .14em;
-       text-transform: uppercase; padding: 6px 12px; border: 1px solid rgba(255,198,39,.6); border-radius: 6px; color: var(--gold); background: rgba(27,16,20,.55); }
-  details.howto summary::-webkit-details-marker { display: none; }
-  details.howto summary::before { content: "▸ "; }
-  details.howto[open] summary::before { content: "▾ "; }
-  .rules { list-style: none; padding: 12px 14px; margin: 8px 0 0; display: grid; gap: 6px; font-size: 14px; text-align: center;
-           background: rgba(27,16,20,.78); border: 1px solid rgba(255,198,39,.4); border-radius: 8px; }
-  .legend { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; font-size: 11px; margin-top: 4px; }
-  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #1b1014; }
-
-  /* Cards */
-  .card { background: rgba(27, 16, 20, .88); border: 3px solid var(--gold); border-radius: 4px; padding: 20px;
-          box-shadow: 6px 6px 0 var(--maroon-dk); backdrop-filter: blur(4px); }
-  .card + .card { margin-top: 16px; }
-  button { font: 12px/1.4 "Press Start 2P", ui-monospace, monospace; cursor: pointer; border: 3px solid var(--ink); border-radius: 2px; padding: 12px 18px; min-height: 44px;
-           background: var(--gold); color: var(--ink); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; box-shadow: 3px 3px 0 var(--maroon-dk); }
-  button:hover { filter: brightness(1.06); }
-  button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--maroon-dk); }
-  button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-  button.ghost { background: transparent; color: var(--gold); border-color: var(--gold); box-shadow: none; }
-  button.wide { width: 100%; font-size: 14px; padding: 16px; }
-  .lbl { display: block; font-family: "Press Start 2P", ui-monospace, monospace; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 8px; color: var(--gold); }
-  .hint { font-size: 12px; opacity: .75; margin: 8px 0 14px; }
-  input[type=text] { width: 100%; font: inherit; font-size: 18px; padding: 12px 14px; border-radius: 8px; text-align: center;
-           border: 2px solid var(--gold); background: var(--cream); color: var(--ink); outline: none; }
-  .meta { display: inline-block; font-size: 12px; margin-top: 14px; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,198,39,.35); }
   .hidden { display: none !important; }
+  button { font: 700 11px/1.3 var(--sk); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; color: var(--cream);
+           background: var(--panel); border: 2px solid var(--line); padding: 8px 12px; min-height: 36px; }
+  button:hover { border-color: var(--gold); color: var(--gold); }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .gold { background: var(--gold); color: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 2px var(--gold), 4px 4px 0 2px var(--maroon-dk); }
+  .gold:hover { color: var(--ink); filter: brightness(1.08); }
+  .gold:active { transform: translate(2px, 2px); }
+  kbd { font: 700 9px var(--sk); border: 1px solid currentColor; padding: 1px 4px; margin-left: 6px; opacity: .8; }
+  input[type=text] { font: 16px var(--mono); color: var(--cream); background: rgba(10,4,8,.85); border: 2px solid var(--line); padding: 10px 12px; outline: none; width: 100%; }
+  input[type=text]:focus { border-color: var(--gold); }
+  input::placeholder { color: rgba(255,246,227,.45); text-transform: uppercase; letter-spacing: .08em; font-size: 13px; }
+
+  /* Corner chrome */
+  .corner { position: fixed; top: 12px; z-index: 6; display: flex; gap: 6px; }
+  .corner.l { left: 12px; } .corner.r { right: 12px; }
+  .icon { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; font-size: 15px; letter-spacing: 0; }
+  .hudBox { font-family: var(--sk); background: var(--panel); border: 2px solid var(--line); padding: 6px 10px 7px; min-width: 112px; }
+  .hudBox small { display: block; font-size: 9px; letter-spacing: .16em; opacity: .7; }
+  .hudBox b { font: 400 20px/1.1 var(--px); color: var(--cream); }
+  .hudBox b span { font-size: 10px; margin-left: 4px; opacity: .8; }
+  .hudBox .bar { height: 4px; background: rgba(255,255,255,.12); margin-top: 6px; }
+  .hudBox .bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .9s; }
+  #scoreBox { text-align: right; } #scoreBox b { color: var(--gold); }
+  .pips { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 6; text-align: center; }
+  .pips .row { display: flex; gap: 4px; justify-content: center; }
+  .pips i { width: 16px; height: 16px; border: 2px solid rgba(255,246,227,.5); background: rgba(20,10,16,.7); font: 700 8px/12px var(--sk); color: var(--cream); font-style: normal; display: grid; place-items: center; }
+  .pips i.now { border-color: var(--gold); background: var(--gold); color: var(--ink); }
+  .pips .lbl { display: inline-block; margin-top: 5px; font: 700 9px var(--sk); letter-spacing: .16em; padding: 2px 6px; background: var(--panel); border: 1px solid var(--line); }
+
+  /* Home */
+  .home { position: relative; z-index: 2; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; padding: 64px 16px 18px; text-align: center; }
+  .logo { font: 400 clamp(24px, 7.6vw, 72px)/1 var(--px); letter-spacing: .02em; color: var(--gold); margin: 6px 0 10px;
+          text-shadow: -3px 0 #ff3d7f, 3px 0 #ff9a2e, 0 4px 0 var(--maroon-dk), 0 9px 0 rgba(0,0,0,.35); position: relative; }
+  .logo::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 3px, rgba(20,7,16,.28) 3px 4px); pointer-events: none; mix-blend-mode: multiply; }
+  .sub { font: 700 12px var(--sk); letter-spacing: .5em; color: #ffd98a; margin-bottom: 8px; padding: 2px 6px 2px calc(6px + .5em); background: rgba(20,10,16,.7); }
+  .tag { font: 12px var(--mono); letter-spacing: .06em; padding: 2px 8px; background: rgba(20,10,16,.6); }
+  .howBtn { margin-top: 12px; font-size: 10px; min-height: 28px; padding: 4px 10px; }
+  .rules { max-width: 420px; margin: 10px auto 0; padding: 12px 14px; background: var(--panel); border: 2px solid var(--line); text-align: left; font-size: 13px; line-height: 1.55; }
+  .rules ul { margin: 0 0 10px; padding-left: 18px; }
+  .ladder { display: grid; gap: 4px; }
+  .ladder div { display: grid; grid-template-columns: 1fr auto; padding: 3px 8px; font: 700 11px var(--sk); letter-spacing: .08em; text-transform: uppercase; border-left: 4px solid var(--c); background: rgba(255,255,255,.05); }
+  .ladder div b { color: var(--c); }
+  .spacer { flex: 1 1 auto; min-height: 28vh; }
+  .startCard { width: min(420px, 100%); background: var(--panel); border: 2px solid var(--line); padding: 12px; text-align: left; backdrop-filter: blur(3px); }
+  .startCard label { display: block; font: 700 10px var(--sk); letter-spacing: .16em; margin-bottom: 6px; color: var(--gold); }
+  .startCard .hint { font-size: 11px; opacity: .65; margin: 6px 0 0; }
+  .bigBtn { width: min(420px, 100%); margin-top: 10px; font-size: 14px; padding: 14px; min-height: 52px; letter-spacing: .18em; }
+  .homeLinks { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .homeLinks button { font-size: 9px; min-height: 28px; padding: 4px 10px; }
+  .meta { margin-top: 10px; font: 700 10px var(--sk); letter-spacing: .14em; padding: 3px 8px; background: var(--panel); border: 1px solid rgba(255,198,39,.3); }
+  .doneNote { width: min(420px, 100%); background: var(--panel); border: 2px solid var(--line); padding: 12px; font-size: 13px; }
+
+  /* Leaderboard box */
+  .board { width: min(420px, 100%); margin-top: 12px; background: var(--panel); border: 2px solid var(--line); padding: 10px 12px; text-align: left; }
+  .board h3 { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 8px; font: 700 10px var(--sk); letter-spacing: .14em; color: var(--gold); }
+  .board h3 span:last-child { color: var(--cream); opacity: .7; }
+  .board ol { list-style: none; margin: 0; padding: 0; counter-reset: r; display: grid; gap: 2px; font-size: 13px; }
+  .board li { display: grid; grid-template-columns: 2em 1fr auto; gap: 6px; padding: 3px 6px; }
+  .board li::before { counter-increment: r; content: counter(r) "."; opacity: .6; }
+  .board li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .board li.me { background: rgba(255,198,39,.2); outline: 1px solid var(--gold); }
+  .board li.empty { display: block; opacity: .7; text-align: center; }
+  .board li.empty::before { content: none; }
+  @media (min-width: 1100px) { .home .board { position: fixed; left: 16px; top: 120px; width: 250px; margin: 0; } }
 
   /* Play */
-  .hud { display: flex; justify-content: space-between; font-family: "Press Start 2P", ui-monospace, monospace; font-size: 10px; letter-spacing: .08em; margin-bottom: 10px; }
-  .dots { display: flex; gap: 6px; justify-content: center; margin: 0 0 12px; }
-  .dots i { width: 22px; height: 10px; border-radius: 0; background: rgba(255,255,255,.18); }
-  .dots i.now { background: var(--cream); }
-  .timer { height: 8px; background: rgba(255,255,255,.15); border-radius: 4px; overflow: hidden; margin-bottom: 18px; }
-  .timer > div { height: 100%; background: var(--gold); width: 100%; }
-  .timer.low > div { background: #ff5a3c; }
-  .prompt { font-size: clamp(20px, 4.8vw, 26px); line-height: 1.3; margin: 0 0 18px; font-weight: 700; }
+  .play { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+  .play > * { pointer-events: auto; }
+  .qCard { position: absolute; left: 50%; top: max(92px, 13vh); transform: translateX(-50%); width: min(470px, calc(100% - 24px)); background: var(--panel); border: 2px solid var(--line); padding: 14px 16px 12px; backdrop-filter: blur(3px); }
+  .qCard .kick { font: 700 9px var(--sk); letter-spacing: .2em; opacity: .7; }
+  .qCard .q { font: 700 clamp(18px, 4.6vw, 24px)/1.3 var(--mono); margin: 6px 0 8px; }
+  .qCard .hint { font: 700 9px var(--sk); letter-spacing: .16em; color: #ffd98a; opacity: .85; }
+  .result { text-align: center; animation: pop .5s cubic-bezier(.2,1.5,.4,1) both; }
+  .result .tierName { font: 400 clamp(15px, 3.6vw, 20px) var(--px); letter-spacing: .14em; color: var(--c); text-shadow: 0 0 18px var(--c), 2px 2px 0 #000; margin: 4px 0 10px; }
+  .result .said { font: 700 clamp(17px, 4vw, 22px) var(--mono); }
+  .result .pts { margin-top: 8px; font: 700 11px var(--sk); letter-spacing: .14em; }
+  .result .pts b { color: var(--gold); }
+  .result .others { display: inline-block; margin-top: 8px; font-size: 11px; padding: 2px 8px; border: 1px solid rgba(255,246,227,.35); }
+  .result .note { margin-top: 8px; font-size: 12px; opacity: .8; }
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  .answerBar { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(470px, calc(100% - 24px)); }
+  .answerBar form { display: flex; gap: 8px; align-items: center; }
+  .ring { width: 46px; height: 46px; flex: none; position: relative; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: rgba(20,10,16,.9); stroke-width: 4; }
+  .ring .bg { stroke: rgba(255,255,255,.15); }
+  .ring .fg { fill: none; stroke: var(--gold); stroke-linecap: butt; transition: stroke-dashoffset .1s linear; }
+  .ring.low .fg { stroke: #ff5a3c; }
+  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font: 400 13px var(--px); }
+  .answerBar input { height: 46px; }
+  .goBtn { height: 46px; padding: 0 14px; }
+  .timeLine { height: 3px; background: rgba(255,255,255,.12); margin-top: 6px; }
+  .timeLine i { display: block; height: 100%; background: var(--gold); width: 100%; }
+  .toast { margin-top: 6px; display: inline-block; font: 700 10px var(--sk); letter-spacing: .1em; padding: 4px 8px; background: #c0283a; color: #fff; animation: fade 1.6s forwards; }
+  @keyframes fade { 75% { opacity: 1; } 100% { opacity: 0; } }
   input.shake { animation: shake .35s; border-color: #ff5a3c; }
-  @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
-  input.good { border-color: #7be08a; box-shadow: 0 0 0 4px rgba(123,224,138,.35); }
-  .fx { position: relative; min-height: 104px; margin-top: 14px; display: grid; place-items: center; }
-  .miss { font-size: 14px; color: #ffb3a3; animation: fade 1.4s forwards; }
-  @keyframes fade { 70% { opacity: 1; } 100% { opacity: 0; } }
-  .hit { animation: pop .55s cubic-bezier(.2,1.6,.4,1) both; }
-  .hit .ans { font-size: clamp(22px, 5.4vw, 30px); font-weight: 800; color: #fff; text-shadow: 0 0 18px var(--glow), 2px 2px 0 var(--maroon-dk); }
-  .hit .tl { display: inline-block; margin-top: 10px; padding: 5px 10px; border-radius: 2px; font-family: "Press Start 2P", ui-monospace, monospace; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #1b1014; background: var(--glow); }
-  @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-  .plus { position: absolute; top: 0; right: 10%; font-family: "Press Start 2P", ui-monospace, monospace; font-size: 22px; font-weight: 900; color: var(--gold); text-shadow: 2px 2px 0 var(--maroon-dk); animation: rise 1.4s ease-out forwards; }
-  @keyframes rise { 0% { transform: translateY(20px) scale(.6); opacity: 0; } 20% { opacity: 1; transform: translateY(0) scale(1.15); } 100% { transform: translateY(-46px) scale(1); opacity: 0; } }
-  .spark { position: absolute; left: 50%; top: 45%; width: 8px; height: 8px; border-radius: 2px; background: var(--c);
-           animation: spark .8s ease-out forwards; }
-  @keyframes spark { 0% { transform: translate(-50%, -50%) rotate(0); opacity: 1; } 100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(220deg); opacity: 0; } }
-  .timeup { font-family: "Press Start 2P", ui-monospace, monospace; font-size: 18px; font-weight: 800; color: #ffb3a3; animation: pop .4s both; }
-  .flash { position: fixed; inset: 0; z-index: 20; pointer-events: none; background: radial-gradient(circle, rgba(255,198,39,.55), rgba(199,51,154,.25) 60%, transparent 80%); animation: flash .7s forwards; }
-  @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
-  .skip { font-size: 11px; opacity: .6; margin-top: 6px; }
+  @keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+  .nextBtn { display: block; margin: 0 auto; font-size: 12px; padding: 12px 22px; min-height: 46px; letter-spacing: .2em; }
+  .plus { position: absolute; left: 50%; top: 0; transform: translate(-50%, 0); font: 400 22px var(--px); color: var(--gold); text-shadow: 2px 2px 0 var(--maroon-dk); animation: rise 1.6s ease-out forwards; pointer-events: none; }
+  @keyframes rise { 0% { transform: translate(-50%, 30px) scale(.6); opacity: 0; } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } 100% { transform: translate(-50%, -50px); opacity: 0; } }
+  .flash { position: fixed; inset: 0; z-index: 20; pointer-events: none; background: radial-gradient(circle, rgba(255,198,39,.5), rgba(140,29,64,.25) 60%, transparent 80%); animation: flashA .8s forwards; }
+  @keyframes flashA { from { opacity: 1; } to { opacity: 0; } }
 
-  /* End */
-  .endTitle { font-family: "Press Start 2P", ui-monospace, monospace; font-size: 10px; letter-spacing: .14em; }
-  .big { font-family: "Press Start 2P", ui-monospace, monospace; font-size: clamp(28px, 8vw, 40px); color: var(--gold); font-weight: 800; margin: 4px 0; line-height: 1.1; }
-  .rank { font-size: 14px; margin-bottom: 12px; }
-  .list { display: grid; gap: 8px; margin: 16px 0; text-align: left; }
-  details.pr { border-radius: 8px; background: rgba(255,255,255,.06); border-left: 5px solid var(--c, rgba(255,255,255,.2)); }
-  details.pr summary { cursor: pointer; list-style: none; padding: 10px 12px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center; font-size: 14px; }
-  details.pr summary::-webkit-details-marker { display: none; }
-  details.pr summary .q::before { content: "▸ "; color: var(--gold); }
-  details.pr[open] summary .q::before { content: "▾ "; }
-  details.pr summary .mine { text-align: right; font-size: 13px; color: var(--gold); }
-  .all { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; }
-  .all span { font-size: 12px; padding: 4px 8px; border-radius: 6px; background: rgba(255,255,255,.08); border-left: 4px solid; }
-  .all span.you { background: rgba(255,198,39,.25); outline: 1px solid var(--gold); }
-  .tapHint { font-size: 12px; opacity: .7; margin-top: -6px; }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
-  .stats b { display: block; font-size: 22px; color: var(--gold); }
-  .stats span { font-size: 11px; opacity: .8; }
-  pre.share { white-space: pre-wrap; background: rgba(0,0,0,.35); padding: 10px; border-radius: 6px; font-size: 13px; margin: 10px 0; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: center; }
+  /* Results */
+  .results { position: relative; z-index: 4; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 64px 12px 24px; }
+  .resCard { width: min(470px, 100%); background: rgba(16, 8, 13, .93); border: 2px solid var(--line); backdrop-filter: blur(4px); }
+  .resTop { background: var(--gold); color: var(--ink); font: 400 12px/1.4 var(--px); padding: 10px 12px; }
+  .resHead { padding: 12px 14px 8px; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 8px; }
+  .resHead small { grid-column: 1 / -1; font: 700 9px var(--sk); letter-spacing: .16em; opacity: .7; }
+  .resHead .score { font: 400 34px/1 var(--px); }
+  .resHead .score span { font-size: 12px; margin-left: 6px; opacity: .7; }
+  .resHead .ft { font: 700 12px var(--sk); letter-spacing: .1em; }
+  .stand { padding: 0 14px 10px; }
+  .stand small { font: 700 9px var(--sk); letter-spacing: .16em; opacity: .7; }
+  .hist { display: flex; align-items: flex-end; gap: 2px; height: 64px; margin-top: 6px; position: relative; border-bottom: 1px solid rgba(255,255,255,.2); }
+  .hist i { flex: 1; background: rgba(255,246,227,.28); min-height: 1px; }
+  .hist i.you { background: var(--gold); }
+  .histAxis { display: flex; justify-content: space-between; font: 700 9px var(--sk); opacity: .6; margin-top: 3px; }
+  .rows { border-top: 1px solid rgba(255,255,255,.12); }
+  .prow { border-bottom: 1px solid rgba(255,255,255,.09); }
+  .prow > button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 9px 14px; }
+  .prow > button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+  .prow .pq { font-size: 11px; opacity: .72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prow .pa { font-size: 14px; font-weight: 700; margin-top: 2px; }
+  .prow .pa::after { content: " ⌄"; opacity: .6; }
+  .prow.open .pa::after { content: " ⌃"; }
+  .badge { font: 700 9px/1.25 var(--sk); letter-spacing: .08em; text-transform: uppercase; text-align: right; padding: 4px 7px; color: var(--ink); background: var(--c); min-width: 104px; }
+  .badge b { display: block; font: 400 10px var(--px); }
+  .badge.off { color: #fff; }
+  .drawer { padding: 2px 14px 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .chips button { font-size: 9px; min-height: 24px; padding: 3px 7px; border-color: rgba(255,255,255,.2); color: var(--c, var(--cream)); }
+  .chips button.on { border-color: currentColor; background: rgba(255,255,255,.08); }
+  .drawer input { font-size: 13px; padding: 7px 10px; margin-bottom: 6px; }
+  .alist { max-height: 300px; overflow: auto; display: grid; }
+  .alist div { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .alist div.you { background: rgba(255,198,39,.16); outline: 1px solid var(--gold); }
+  .alist b { font-size: 13px; }
+  .alist em { display: block; font-style: normal; font-size: 11px; opacity: .65; margin-top: 2px; }
+  .alist span { font: 700 11px var(--sk); color: var(--c); text-align: right; white-space: nowrap; }
+  .alist span small { display: block; font: 10px var(--mono); color: var(--cream); opacity: .55; }
+  .alist .none { display: block; font-size: 12px; opacity: .6; text-align: center; padding: 10px; }
+  .resFoot { padding: 12px 14px 14px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; text-align: center; }
+  .stats b { display: block; font: 400 16px var(--px); color: var(--gold); }
+  .stats span { font: 700 9px var(--sk); letter-spacing: .12em; opacity: .7; }
+  .actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .nextIn { text-align: center; font: 700 9px var(--sk); letter-spacing: .14em; opacity: .7; margin-top: 10px; }
+  .copied { text-align: center; font-size: 12px; min-height: 16px; margin-top: 6px; color: var(--gold); }
 
-  /* Leaderboard */
-  .boardHead { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
-  .board { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; counter-reset: r; text-align: left; }
-  .board li { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: 8px; padding: 6px 8px; border-radius: 6px; background: rgba(255,255,255,.05); }
-  .board li::before { counter-increment: r; content: counter(r) "."; opacity: .7; }
-  .board li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .board li.me { background: rgba(255,198,39,.22); outline: 1px solid var(--gold); }
-  .board li.empty { display: block; opacity: .7; background: none; text-align: center; }
-  .board li.empty::before { content: none; }
-  @media (min-width: 1100px) {
-    #boardCard { position: fixed; left: 24px; top: 110px; width: 270px; margin: 0; padding: 14px; }
+  /* Past climbs modal */
+  .modal { position: fixed; inset: 0; z-index: 30; background: rgba(8,3,6,.6); display: grid; place-items: center; padding: 16px; }
+  .modal .box { width: min(340px, 100%); background: rgba(16,8,13,.96); border: 2px solid var(--line); padding: 12px; }
+  .modal h3 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 10px; font: 700 11px var(--sk); letter-spacing: .16em; color: var(--gold); }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal button { min-height: 34px; padding: 0; font-size: 10px; }
+  .cal button.done { border-color: var(--gold); color: var(--gold); }
+  .modal p { font-size: 12px; opacity: .75; margin: 10px 0 0; }
+
+  .foot { position: fixed; left: 0; right: 0; bottom: 2px; z-index: 1; text-align: center; font-size: 10px; opacity: .55; pointer-events: none; text-shadow: 0 1px 2px #000; }
+  body.playing .foot, body.ending .foot { display: none; }
+  @media (max-width: 560px) {
+    .hudBox { min-width: 0; padding: 4px 7px; } .hudBox b { font-size: 14px; } .hudBox small { font-size: 8px; }
+    .pips { top: 64px; } .pips i { width: 13px; height: 13px; }
+    .qCard { top: 112px; }
+    .icon { width: 34px; height: 34px; }
   }
-
-  /* Sound toggle */
-  #mute { position: fixed; top: 12px; right: 12px; z-index: 5; padding: 8px 12px; font-size: 12px; min-height: 40px; background: rgba(27,16,20,.8); color: var(--gold); border: 1px solid var(--gold); box-shadow: none; }
-
-  .foot { position: relative; z-index: 1; text-align: center; font-size: 11px; opacity: .75; padding: 0 16px 20px; }
-  @media (prefers-reduced-motion: reduce) {
-    #climber, #trailDone { transition: none; }
-    .bob, #climber.cheer .bob, .hit, .plus, .spark, .flash, input.shake { animation: none !important; }
-    .spark, .flash { display: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { .result, .plus, .flash, input.shake, .toast { animation: none !important; } .flash { display: none; } }
 </style>
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
 
+<!-- Corner chrome -->
+<div class="corner l">
+  <div class="hudBox hidden" id="climbBox"><small>CLIMBED</small><b id="ftNow">0<span>FT</span></b><div class="bar"><i id="ftBar"></i></div></div>
+</div>
+<div class="corner r">
+  <div class="hudBox hidden" id="scoreBox"><small>SCORE</small><b id="scoreNow">0</b></div>
+  <button class="icon" id="calBtn" title="Past climbs" aria-label="Past climbs">▦</button>
+  <button class="icon" id="mute" title="Sound" aria-label="Sound on" aria-pressed="false">♪</button>
+</div>
+<div class="pips hidden" id="pips"><div class="row" id="pipRow"></div><div class="lbl" id="pipLbl">PROMPT 1 OF 7</div></div>
 
-<button id="mute" aria-pressed="false">Sound: on</button>
-
-<main>
-  <h1>SUN DEVIL SUMMIT</h1>
-  <details class="howto" id="howto">
-    <summary>How to play</summary>
-    <ul class="rules">
-      <li>7 ASU prompts, 25 seconds each.</li>
-      <li>Type any valid answer. Rarer answers score more.</li>
-      <li>Wrong guesses don't count against you. Keep guessing until time runs out.</li>
-      <li>Every point climbs you up A Mountain.</li>
-      <li>One scored climb per day. New prompts at midnight (Arizona time).</li>
-      <li><div class="legend" id="legend"></div></li>
+<!-- HOME -->
+<section class="home" id="home">
+  <div class="logo" aria-label="Forkrillion">FORKRILLION</div>
+  <div class="sub">THE A MOUNTAIN CLIMB</div>
+  <div class="tag">7 ASU prompts · 25 seconds each · rarer answers climb higher</div>
+  <button class="howBtn" id="howBtn" aria-expanded="false">▸ How to play</button>
+  <div class="rules hidden" id="rules">
+    <ul>
+      <li>Every prompt is about ASU. Type any answer that fits.</li>
+      <li>The rarer your answer, the more points and the higher you climb A Mountain (about 300 ft to the top).</li>
+      <li>Wrong guesses cost nothing. Keep guessing until the clock runs out.</li>
+      <li>Everyone gets the same 7 prompts. New ones at midnight, Arizona time. One scored climb per day.</li>
     </ul>
-  </details>
-
-  <div class="climbChip" aria-live="polite"><span id="mtnPts">0 pts</span><span id="mtnPct">Trailhead</span></div>
-  <div class="stage"></div>
-
-  <!-- START -->
-  <section id="start" class="card">
-    <label for="name" class="lbl">Your name</label>
-    <input type="text" id="name" maxlength="20" placeholder="You" autocomplete="nickname" spellcheck="false">
-    <div class="hint">Add your name before you climb to show up on the leaderboard.</div>
-    <button id="go" class="wide">Start today's climb</button>
-    <div id="doneNote" class="hidden">
-      <p style="margin:0 0 12px">You already climbed today.</p>
-      <button id="seeResults" class="wide">See my results</button>
+    <div class="ladder" id="ladder"></div>
+  </div>
+  <div class="spacer"></div>
+  <div id="startBox" style="width:100%;display:flex;flex-direction:column;align-items:center">
+    <div class="startCard">
+      <label for="name">YOUR NAME</label>
+      <input type="text" id="name" maxlength="20" placeholder="You" autocomplete="nickname" spellcheck="false" enterkeyhint="go">
+      <div class="hint">Add your name to show up on the leaderboard.</div>
     </div>
-    <div class="meta" id="meta"></div>
-  </section>
+    <button class="gold bigBtn" id="go">▲ Start today's climb <kbd>ENTER</kbd></button>
+  </div>
+  <div class="doneNote hidden" id="doneNote">You already climbed today. Come back after midnight (Arizona time) for new prompts.
+    <button class="gold bigBtn" id="seeResults">See my results</button></div>
+  <div class="meta" id="meta"></div>
+  <div class="board" id="board"><h3><span>LEADERBOARD · TODAY</span><span id="climbers"></span></h3><ol id="boardList"><li class="empty">Loading…</li></ol></div>
+</section>
 
-  <!-- PLAY -->
-  <section id="play" class="card hidden">
-    <div class="hud"><span id="qnum">PROMPT 1/7</span><span id="score">0 PTS</span></div>
-    <div class="dots" id="dots"></div>
-    <div class="timer" id="timer"><div id="timerFill"></div></div>
-    <p class="prompt" id="prompt"></p>
+<!-- PLAY -->
+<section class="play hidden" id="play">
+  <div class="qCard" id="qCard" aria-live="polite"></div>
+  <div class="answerBar" id="answerBar">
     <form id="form" autocomplete="off">
-      <input type="text" id="answer" placeholder="Type your answer + Enter" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+      <div class="ring" id="ring"><svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="20"/><circle class="fg" id="ringFg" cx="23" cy="23" r="20"/></svg><b id="secs">25</b></div>
+      <input type="text" id="answer" placeholder="Type an answer…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Your answer">
+      <button class="gold goBtn" type="submit">GO</button>
     </form>
-    <div class="fx" id="fx" aria-live="polite"></div>
-  </section>
+    <div class="timeLine"><i id="timeLine"></i></div>
+    <div id="toast" style="text-align:center"></div>
+  </div>
+  <div class="answerBar hidden" id="nextBar"><button class="gold nextBtn" id="nextBtn">▲ Climb <kbd>ENTER</kbd></button></div>
+</section>
 
-  <!-- END -->
-  <section id="end" class="card hidden">
-    <div class="endTitle" id="endTitle"></div>
-    <div class="big" id="final"></div>
-    <div class="rank" id="rank"></div>
-    <div class="dots" id="endDots"></div>
-    <div class="list" id="list"></div>
-    <div class="tapHint">Tap a prompt to see every answer and what it was worth.</div>
-    <div class="stats" id="stats"></div>
-    <pre class="share" id="shareText"></pre>
-    <div class="row"><button id="share">Copy result</button><span id="copied" style="font-size:12px"></span></div>
-    <div class="meta" id="nextIn"></div>
-    <div class="row" style="margin-top:12px"><button class="ghost" id="practiceBtn">Practice another day ▸</button></div>
-  </section>
+<!-- RESULTS -->
+<section class="results hidden" id="results">
+  <div class="resCard">
+    <div class="resTop" id="resTop"></div>
+    <div class="resHead"><small id="resKick"></small><div class="score" id="resScore"></div><div class="ft" id="resFt"></div></div>
+    <div class="stand hidden" id="stand"><small>WHERE YOU STAND</small><div class="hist" id="hist"></div><div class="histAxis"><span>0</span><span id="histYou"></span><span>700</span></div></div>
+    <div class="rows" id="rows"></div>
+    <div class="resFoot">
+      <div class="stats" id="stats"></div>
+      <div class="actions"><button class="gold" id="share">Share</button><button id="homeBtn">Home</button><button id="pastBtn">Past climbs</button></div>
+      <div class="copied" id="copied"></div>
+      <div class="nextIn" id="nextIn"></div>
+    </div>
+  </div>
+  <div class="board" id="board2"><h3><span>LEADERBOARD · TODAY</span><span id="climbers2"></span></h3><ol id="boardList2"></ol></div>
+</section>
 
-  <section id="boardCard" class="card">
-    <div class="boardHead"><span>Leaderboard · today</span><span id="climbers"></span></div>
-    <ol class="board" id="board"><li class="empty">Loading…</li></ol>
-  </section>
-</main>
+<!-- PAST CLIMBS -->
+<div class="modal hidden" id="calModal" role="dialog" aria-modal="true" aria-label="Past climbs">
+  <div class="box"><h3><span>PAST CLIMBS</span><button class="icon" id="calClose" aria-label="Close">✕</button></h3>
+    <div class="cal" id="cal"></div><p id="calNote">Replay a past day for fun. Replays are unranked.</p></div>
+</div>
+
 <div class="foot">Unofficial fan-made game. Not affiliated with or endorsed by Arizona State University.</div>
 
-<script src="sounds.js"></script>
-<script src="scene.js"></script>
-<script src="prompts.js"></script>
+<script src="sounds.js?v=5"></script>
+<script src="scene.js?v=5"></script>
+<script src="prompts.js?v=5"></script>
+<script src="schedule.js?v=5"></script>
 <script>
 // ===== ONLINE SETUP =====
-// Paste your Supabase project's URL and "anon public" key here (Project Settings → API).
+// Supabase project URL and publishable key (safe to be public; the database's row-level security does the protecting).
 // Leave both empty and the game still works, just without the shared leaderboard / crowd rarity.
 const SUPABASE_URL = "https://ptvtwwzdwcffrfuybukq.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_s8skDK1jzPvBGFzDrMBeVg_hkZia6F8";
 
 (() => {
-  const PER_DAY = 7, SECONDS = 25, MAX = PER_DAY * 100;
+  const PER_DAY = 7, SECONDS = 25, MAX = PER_DAY * 100, FT = 300;  // A Mountain: roughly 300 ft from trailhead to summit
   const MIN_CROWD = 20;            // answers needed on a prompt before crowd rarity replaces the starter tiers
   const TIER_PTS = [0, 10, 25, 50, 75, 100];
-  const TIER_NAME = ["", "Common", "Solid", "Deep", "Deeper", "Deep cut"];
-  const TIER_EMOJI = ["⬛", "🟫", "🟨", "🟧", "🟥", "🟪"];
-  const TIER_HEX = ["rgba(255,255,255,.18)", "#b9a98a", "#e0b24a", "#f08a24", "#e0503a", "#c7339a"];
-  const LAUNCH = Date.UTC(2026, 11, 21); // Sun Devil Summit #1 = Dec 21, 2026
+  const TIER_NAME = ["Off the Trail", "Campus Tour", "Manzy Rookie", "Palm Walker", "Inferno Regular", "1 in a Forkrillion"];
+  const TIER_HEX = ["#e5484d", "#b8b0a6", "#6cc070", "#46b3e6", "#ff7a2f", "#FFC627"];
+  const TIER_EMOJI = ["⬛", "⬜", "🟩", "🟦", "🟧", "🟨"];
+  const LAUNCH = Date.UTC(2026, 11, 21); // Forkrillion #1 = Dec 21, 2026
   const BANK = window.ASU_PROMPTS;
   const ONLINE = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
+  const LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
 
   // ---------- Prompt ids (stable key for crowd stats) ----------
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
   BANK.forEach(p => { p.id = p.id || slug(p.q); });
   const byId = Object.fromEntries(BANK.map(p => [p.id, p]));
+  // "Name (fun fact)" → name + fact
+  const split = disp => { const m = /^(.*?)\s*\((.+)\)\s*$/.exec(disp); return m ? [m[1], m[2]] : [disp, ""]; };
 
   // ---------- Day (Arizona time: UTC-7, no DST) ----------
   function azNow() { return new Date(Date.now() - 7 * 3600e3); }
@@ -241,27 +312,37 @@ const SUPABASE_ANON_KEY = "sb_publishable_s8skDK1jzPvBGFzDrMBeVg_hkZia6F8";
     return Math.floor((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()) - LAUNCH) / 864e5) + 1;
   }
   const TODAY_NUM = realDay();
-  const DAY = params.has("day") ? Math.max(1, parseInt(params.get("day"), 10) || 1) : TODAY_NUM;
-  const practice = params.has("practice") || DAY !== TODAY_NUM;
+  const asked = parseInt(params.get("day"), 10);
+  // Only past days can be replayed, so nobody can peek at today's or a future day's prompts.
+  const DAY = asked >= 1 && asked < TODAY_NUM ? asked : TODAY_NUM;
+  const practice = DAY !== TODAY_NUM || (LOCAL && params.has("test"));
 
-  // ---------- Deterministic daily prompts ----------
-  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function perm(cycle) {
-    const r = rng(cycle * 9973 + 17), a = BANK.map((_, i) => i);
-    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-    return a;
-  }
-  function promptsFor(day) {
-    const N = BANK.length, out = [];
-    let pos = (day - 1) * PER_DAY;
-    while (out.length < Math.min(PER_DAY, N)) {
-      const idx = perm(Math.floor(pos / N))[pos % N];
-      if (!out.includes(idx)) out.push(idx);
-      pos++;
+  // ---------- Daily prompts: same 7 for everyone, all day ----------
+  // Locked days come from schedule.js. Later days are picked in order from the active prompts:
+  // each day takes the 7 highest-hashing prompts not used in the last few days, so nothing repeats
+  // until most of the bank has been seen. Only future days can shift when the bank is edited.
+  const LOCKED = window.ASU_SCHEDULE || {};
+  const ACTIVE = BANK.filter(p => !p.retired);
+  const hashStr = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+  const dayIds = {};
+  function idsFor(day) {
+    if (LOCKED[day]) return LOCKED[day];
+    if (dayIds[day]) return dayIds[day];
+    let d = Math.max(0, ...Object.keys(LOCKED).map(Number).filter(n => n < day)) + 1;
+    const gap = Math.max(1, Math.floor(ACTIVE.length / PER_DAY) - 1);
+    for (; d <= day; d++) {
+      if (LOCKED[d] || dayIds[d]) continue;
+      const recent = new Set();
+      for (let k = 1; k <= gap && d - k >= 1; k++) (LOCKED[d - k] || dayIds[d - k] || []).forEach(id => recent.add(id));
+      let pool = ACTIVE.filter(p => !recent.has(p.id));
+      if (pool.length < PER_DAY) pool = ACTIVE;
+      dayIds[d] = pool.map(p => [hashStr(p.id + "#" + d), p.id]).sort((a, b) => a[0] - b[0]).slice(0, PER_DAY).map(x => x[1]);
     }
-    return out.map(i => BANK[i]);
+    return dayIds[day];
   }
+  const promptsFor = day => idsFor(day).map(id => byId[id]).filter(Boolean);
+  // Console helper for locking days before a prompt edit (see schedule.js)
+  window.Forkrillion = { lockDays: (a, b) => { const o = {}; for (let d = a; d <= b; d++) o[d] = idsFor(d); return JSON.stringify(o); }, today: () => TODAY_NUM };
   const TODAY = promptsFor(DAY);
 
   // ---------- Answer matching ----------
@@ -302,10 +383,11 @@ const SUPABASE_ANON_KEY = "sb_publishable_s8skDK1jzPvBGFzDrMBeVg_hkZia6F8";
   // ---------- Sound (see sounds.js) ----------
   const Sound = window.makeSound(() => !!store.muted);
   function renderMute() {
-    $("mute").textContent = store.muted ? "Sound: off" : "Sound: on";
+    $("mute").textContent = store.muted ? "✕" : "♪";
     $("mute").setAttribute("aria-pressed", store.muted ? "true" : "false");
+    $("mute").setAttribute("aria-label", store.muted ? "Sound off" : "Sound on");
   }
-  $("mute").onclick = () => { store.muted = !store.muted; save(); renderMute(); if (!store.muted) Sound.start(); };
+  $("mute").onclick = () => { store.muted = !store.muted; save(); renderMute(); if (!store.muted) { Sound.unlock(); Sound.click(); } };
   renderMute();
 
   // ---------- Online API (Supabase REST) ----------
@@ -314,7 +396,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_s8skDK1jzPvBGFzDrMBeVg_hkZia6F8";
     try {
       const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
         method, signal: ctl.signal, body: body && JSON.stringify(body),
-        // Legacy "anon" keys are JWTs (eyJ...) and also go in Authorization; new "publishable" keys (sb_publishable_...) only need apikey.
+        // Legacy "anon" keys are JWTs (eyJ...) and also go in Authorization; new "publishable" keys only need apikey.
         headers: { apikey: SUPABASE_ANON_KEY, ...(SUPABASE_ANON_KEY.startsWith("eyJ") ? { Authorization: `Bearer ${SUPABASE_ANON_KEY}` } : {}),
                    "Content-Type": "application/json", ...headers },
       });
@@ -349,36 +431,33 @@ const SUPABASE_ANON_KEY = "sb_publishable_s8skDK1jzPvBGFzDrMBeVg_hkZia6F8";
     } catch (e) { console.warn("score not saved", e); }
   }
   async function loadBoard(highlight) {
-    const ol = $("board");
-    if (!ONLINE) {
-      ol.innerHTML = `<li class="empty">The online leaderboard isn't connected yet.</li>`;
-      $("climbers").textContent = ""; return;
-    }
+    const lists = [["boardList", "climbers"], ["boardList2", "climbers2"]];
+    const put = (html, count) => lists.forEach(([l, c]) => { $(l).innerHTML = html; $(c).textContent = count; });
+    if (!ONLINE) return put(`<li class="empty">The online leaderboard isn't connected yet.</li>`, "");
     try {
-      const r = await api(`plays?day=eq.${TODAY_NUM}&name=not.is.null&select=name,score&order=score.desc,created_at.asc&limit=10`);
-      const rows = await r.json();
+      const rows = await (await api(`plays?day=eq.${TODAY_NUM}&name=not.is.null&select=name,score&order=score.desc,created_at.asc&limit=10`)).json();
       const c = await api(`plays?day=eq.${TODAY_NUM}&select=id&limit=1`, { headers: { Prefer: "count=exact" } });
       const total = (c.headers.get("content-range") || "").split("/")[1];
-      $("climbers").textContent = total ? `${total} climber${total === "1" ? "" : "s"} today` : "";
       let marked = false;
-      ol.innerHTML = rows.length ? rows.map(x => {
+      put(rows.length ? rows.map(x => {
         const me = !marked && highlight && x.name === highlight.name && x.score === highlight.total;
         if (me) marked = true;
         return `<li class="${me ? "me" : ""}"><span>${esc(x.name)}</span><span>${x.score} pts</span></li>`;
-      }).join("") : `<li class="empty">No climbers yet today. Be the first!</li>`;
-    } catch (e) {
-      ol.innerHTML = `<li class="empty">Couldn't load the leaderboard. Try again in a bit.</li>`;
-    }
+      }).join("") : `<li class="empty">No climbers yet today. Be the first!</li>`,
+      total ? `${total} CLIMBER${total === "1" ? "" : "S"}` : "");
+    } catch (e) { put(`<li class="empty">Couldn't load the leaderboard. Try again in a bit.</li>`, ""); }
+  }
+  async function loadScores() {
+    if (!ONLINE || practice) return null;
+    try { return (await (await api(`plays?day=eq.${TODAY_NUM}&select=score&limit=5000`)).json()).map(r => r.score); }
+    catch { return null; }
   }
 
   // ---------- Scoring ----------
   function tierFromPts(pts) { return pts >= 90 ? 5 : pts >= 70 ? 4 : pts >= 45 ? 3 : pts >= 20 ? 2 : pts > 0 ? 1 : 0; }
   function pointsFor(p, ans) {
     const c = crowd[p.id];
-    if (c && c.total >= MIN_CROWD) {
-      const share = (c.counts[ans[1]] || 0) / c.total;
-      return Math.max(5, Math.round(100 * (1 - share)));
-    }
+    if (c && c.total >= MIN_CROWD) return Math.max(5, Math.round(100 * (1 - (c.counts[ans[1]] || 0) / c.total)));
     return TIER_PTS[ans[0]];
   }
   function crowdPct(p, ans) {
@@ -386,170 +465,180 @@ const SUPABASE_ANON_KEY = "sb_publishable_s8skDK1jzPvBGFzDrMBeVg_hkZia6F8";
     if (!c || c.total < MIN_CROWD) return null;
     return Math.round(100 * (c.counts[ans[1]] || 0) / c.total);
   }
+  const ftFor = pts => Math.round(Math.min(1, pts / MAX) * FT);
 
   // ---------- The climb (full-screen pixel scene, see scene.js) ----------
   Scene.init($("world"));
   function setClimb(pts, cheer, instant) {
-    const f = Math.min(1, pts / MAX);
-    Scene.setProgress(f, instant);
-    $("mtnPts").textContent = `${pts} pts`;
-    $("mtnPct").textContent = f === 0 ? "Trailhead" : f >= 1 ? "Touched the A!" : `${Math.round(f * 100)}% up A Mtn`;
-    if (cheer) Scene.cheer(cheer === true ? 2 : cheer);
+    Scene.setProgress(Math.min(1, pts / MAX), instant);
+    $("ftNow").innerHTML = `${ftFor(pts)}<span>FT</span>`;
+    $("ftBar").style.width = Math.min(100, pts / MAX * 100) + "%";
+    $("scoreNow").textContent = pts;
+    if (cheer) Scene.cheer(cheer);
   }
-  // Keep the climber in the open area (the .stage gap between the header and the cards)
-  const stageEl = document.querySelector(".stage");
-  function updateFocus() {
-    const r = stageEl.getBoundingClientRect(), vh = innerHeight;
-    const y = r.height > 70 ? r.top + r.height * .78 : r.top - 8;
-    Scene.setFocus(y / vh);
-  }
-  addEventListener("resize", updateFocus); addEventListener("scroll", updateFocus, { passive: true });
-  $("howto").addEventListener("toggle", updateFocus);
-  setInterval(updateFocus, 400);
-  updateFocus();
   setClimb(0, false, true);
-  // ---------- Progress dots ----------
-  function renderDots(el, picks, current) {
-    el.innerHTML = Array.from({ length: TODAY.length }, (_, i) => {
-      const p = picks[i];
-      if (p) return `<i style="background:${TIER_HEX[p.tier]}"></i>`;
-      return `<i class="${i === current ? "now" : ""}"></i>`;
-    }).join("");
+  function mode(m) {
+    document.body.classList.toggle("playing", m === "play");
+    document.body.classList.toggle("ending", m === "end");
+    $("home").classList.toggle("hidden", m !== "home");
+    $("play").classList.toggle("hidden", m !== "play");
+    $("results").classList.toggle("hidden", m !== "end");
+    ["climbBox", "scoreBox", "pips"].forEach(id => $(id).classList.toggle("hidden", m !== "play"));
+    $("calBtn").classList.toggle("hidden", m === "play");
+    Scene.setRuler(m !== "home");
+    // Where the climber should sit on screen in each view
+    const wide = innerWidth >= 900;
+    if (m === "home") Scene.setFocus(.62, .5);
+    if (m === "play") Scene.setFocus(innerWidth < 560 ? .66 : .64, .5);
+    if (m === "end") Scene.setFocus(.55, wide ? .2 : .5);
   }
+  addEventListener("resize", () => mode(document.body.classList.contains("playing") ? "play" : document.body.classList.contains("ending") ? "end" : "home"));
 
-  // ---------- Names ----------
+  // ---------- Home ----------
+  $("ladder").innerHTML = [5, 4, 3, 2, 1, 0].map(t => `<div style="--c:${TIER_HEX[t]}"><span>${TIER_NAME[t]}</span><b>${TIER_PTS[t]}</b></div>`).join("");
+  $("howBtn").onclick = () => {
+    const open = $("rules").classList.toggle("hidden") === false;
+    $("howBtn").textContent = (open ? "▾" : "▸") + " How to play"; $("howBtn").setAttribute("aria-expanded", open);
+  };
+  const dateOf = d => new Date(LAUNCH + (d - 1) * 864e5).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
+  $("meta").textContent = `FORKRILLION #${DAY} · ${dateOf(DAY).toUpperCase()}` + (practice ? " · REPLAY (UNRANKED)" : "");
   function cleanName(s) {
     s = (s || "").replace(/[^\p{L}\p{N} _.'@-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20);
     return s || null;
   }
   $("name").value = store.name || "";
-
-  // ---------- Start screen ----------
-  $("legend").innerHTML = [1,2,3,4,5].map(t =>
-    `<span class="pill" style="background:${TIER_HEX[t]}">${TIER_NAME[t]} · ${TIER_PTS[t]}</span>`).join("");
-  const dateLabel = new Date(LAUNCH + (DAY - 1) * 864e5).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
-  $("meta").textContent = `Summit #${DAY} · ${dateLabel}` + (practice ? " · practice (not scored)" : "");
   if (store.days[DAY] && !practice) {
-    $("go").classList.add("hidden"); $("doneNote").classList.remove("hidden");
-    $("name").disabled = true;
+    $("startBox").classList.add("hidden"); $("doneNote").classList.remove("hidden");
     setClimb(store.days[DAY].total, false, true);
   }
-  $("seeResults").onclick = () => showEnd(store.days[DAY], false);
+  $("seeResults").onclick = () => { Sound.unlock(); showEnd(store.days[DAY], false); };
+  $("name").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("go").click(); } });
   loadBoard();
   const crowdReady = loadCrowd();
+  mode("home");
+
+  // ---------- Past climbs ----------
+  function openCal() {
+    const past = Array.from({ length: TODAY_NUM - 1 }, (_, i) => i + 1).reverse();
+    $("cal").innerHTML = past.map(d => `<button class="${store.days[d] ? "done" : ""}" data-d="${d}" title="${dateOf(d)}">#${d}</button>`).join("");
+    $("calNote").textContent = past.length ? "Replay a past day for fun. Replays are unranked." : "Past climbs show up here starting tomorrow. Come back after midnight (Arizona time).";
+    $("calModal").classList.remove("hidden");
+  }
+  $("cal").onclick = e => { const d = e.target.closest("button")?.dataset.d; if (d) location.search = `?day=${d}`; };
+  $("calBtn").onclick = openCal; $("pastBtn").onclick = openCal;
+  $("calClose").onclick = () => $("calModal").classList.add("hidden");
+  $("calModal").onclick = e => { if (e.target === $("calModal")) $("calModal").classList.add("hidden"); };
 
   // ---------- Play ----------
-  let qi = 0, total = 0, picks = [], timerId = null, deadline = 0, locked = false, playerName = null, lastSec = 99, advanceT = null;
+  let qi = 0, total = 0, picks = [], timerId = null, deadline = 0, locked = false, playerName = null, lastSec = 99;
   $("go").onclick = async () => {
+    if ($("go").disabled) return;
     Sound.unlock(); Sound.start();
     playerName = cleanName($("name").value);
     store.name = playerName || ""; save();
-    $("go").disabled = true; $("go").textContent = "Loading…";
+    $("go").disabled = true; $("go").textContent = "Lacing up…";
     await Promise.race([crowdReady, new Promise(r => setTimeout(r, 4000))]);
-    $("howto").open = false;
-    $("start").classList.add("hidden"); $("boardCard").classList.add("hidden"); $("play").classList.remove("hidden");
-    document.body.classList.add("playing"); updateFocus();
+    mode("play");
     ask();
   };
-
+  function renderPips(current) {
+    $("pipRow").innerHTML = TODAY.map((_, i) => {
+      const p = picks[i];
+      if (p) return `<i style="background:${TIER_HEX[p.tier]};border-color:${TIER_HEX[p.tier]}"></i>`;
+      return `<i class="${i === current ? "now" : ""}">${i + 1}</i>`;
+    }).join("");
+    $("pipLbl").textContent = `PROMPT ${Math.min(qi + 1, TODAY.length)} OF ${TODAY.length}`;
+  }
+  const C = 2 * Math.PI * 20;
+  $("ringFg").style.strokeDasharray = C;
   function ask() {
     locked = false; lastSec = 99;
     const p = TODAY[qi];
-    $("qnum").textContent = `PROMPT ${qi + 1}/${TODAY.length}`;
-    $("score").textContent = `${total} PTS`;
-    $("prompt").textContent = p.q;
-    $("fx").innerHTML = "";
-    renderDots($("dots"), picks, qi);
-    const inp = $("answer"); inp.value = ""; inp.disabled = false; inp.classList.remove("good", "shake"); inp.focus();
+    $("qCard").innerHTML = `<div class="kick">PROMPT ${qi + 1} OF ${TODAY.length}</div><div class="q">${esc(p.q)}</div><div class="hint">▲ RARER ANSWERS CLIMB HIGHER ▲</div>`;
+    renderPips(qi);
+    $("answerBar").classList.remove("hidden"); $("nextBar").classList.add("hidden"); $("toast").innerHTML = "";
+    const inp = $("answer"); inp.value = ""; inp.disabled = false; inp.classList.remove("shake"); inp.focus();
     deadline = performance.now() + SECONDS * 1000;
-    clearInterval(timerId);
-    timerId = setInterval(tick, 100); tick();
+    clearInterval(timerId); timerId = setInterval(tick, 100); tick();
   }
   function tick() {
-    const left = Math.max(0, deadline - performance.now());
-    $("timerFill").style.width = (left / (SECONDS * 1000) * 100) + "%";
-    $("timer").classList.toggle("low", left < 6000);
+    const left = Math.max(0, deadline - performance.now()), f = left / (SECONDS * 1000);
+    $("ringFg").style.strokeDashoffset = C * (1 - f);
+    $("timeLine").style.width = f * 100 + "%";
+    $("ring").classList.toggle("low", left < 6000);
     const sec = Math.ceil(left / 1000);
-    if (sec <= 5 && sec >= 1 && sec < lastSec) Sound.tick();
+    $("secs").textContent = sec;
+    if (sec <= 5 && sec >= 1 && sec < lastSec) Sound.tick(sec);
     lastSec = sec;
     if (left <= 0) finish(null);
   }
   $("form").onsubmit = e => {
     e.preventDefault();
-    if (locked) { advanceNow(); return; }
+    if (locked) return;
     const inp = $("answer"), v = inp.value.trim(); if (!v) return;
     const i = match(TODAY[qi], v);
     if (i < 0) {
       Sound.wrong();
       inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake");
-      $("fx").innerHTML = `<div class="miss">"${esc(v)}" isn't on the list. Keep going!</div>`;
+      $("toast").innerHTML = `<span class="toast">"${esc(v.slice(0, 40))}" isn't on the list. Keep trying!</span>`;
       inp.select();
       return;
     }
     finish(i);
   };
-  function burst(n, colors) {
-    const fx = $("fx");
-    for (let k = 0; k < n; k++) {
-      const s = document.createElement("i");
-      const ang = Math.random() * Math.PI * 2, dist = 60 + Math.random() * (60 + n * 2);
-      s.className = "spark";
-      s.style.setProperty("--x", `${Math.cos(ang) * dist}px`);
-      s.style.setProperty("--y", `${Math.sin(ang) * dist * .6}px`);
-      s.style.setProperty("--c", colors[k % colors.length]);
-      s.style.animationDelay = `${Math.random() * .12}s`;
-      fx.appendChild(s);
-      setTimeout(() => s.remove(), 1100);
-    }
-  }
   function finish(i) {
     if (locked) return; locked = true;
     clearInterval(timerId);
-    const inp = $("answer");
-    inp.disabled = true;
     const p = TODAY[qi];
     let pts = 0, tier = 0, ans = null;
     if (i === null || i < 0) {
       Sound.timeout();
-      $("fx").innerHTML = `<div><div class="timeup">Time's up!</div><div class="skip">0 pts</div></div>`;
+      $("qCard").innerHTML = `<div class="result" style="--c:${TIER_HEX[0]}"><div class="kick">PROMPT ${qi + 1} OF ${TODAY.length}</div><div class="tierName">✕ ${TIER_NAME[0]}</div><div class="said">Time's up!</div><div class="pts">+0 PTS</div></div>`;
     } else {
       ans = p.answers[i];
       pts = pointsFor(p, ans); tier = tierFromPts(pts);
       Sound.correct(tier);
-      inp.classList.add("good");
-      $("fx").innerHTML = `<div class="hit" style="--glow:${TIER_HEX[tier]}"><div class="ans">${esc(ans[1])}</div><div class="tl">${TIER_NAME[tier]}</div></div><div class="plus">+${pts}</div>`;
-      burst(8 + tier * 6, [TIER_HEX[tier], "#FFC627", "#8C1D40", "#fff8e6"]);
-      if (tier >= 5) { const f = document.createElement("div"); f.className = "flash"; document.body.appendChild(f); setTimeout(() => f.remove(), 800); }
+      const [name, note] = split(ans[1]);
+      const others = crowd[p.id]?.counts[ans[1]] || 0;
+      $("qCard").innerHTML = `<div class="result" style="--c:${TIER_HEX[tier]}"><div class="kick">PROMPT ${qi + 1} OF ${TODAY.length}</div>
+        <div class="tierName">${TIER_NAME[tier]}</div><div class="said">“${esc(name)}”</div>
+        <div class="pts"><b>+${pts} PTS</b> · CLIMB ${ftFor(total + pts) - ftFor(total)} FT</div>
+        ${note ? `<div class="note">${esc(note)}</div>` : ""}
+        ${ONLINE && !practice ? `<div class="others">${others ? `${others} other player${others === 1 ? "" : "s"} said this too` : "Nobody else has said this yet today"}</div>` : ""}</div>
+        <div class="plus">+${pts}</div>`;
+      if (tier >= 5) { const f = document.createElement("div"); f.className = "flash"; document.body.appendChild(f); setTimeout(() => f.remove(), 900); }
       logAnswer(p, ans[1]);
     }
     total += pts;
     picks.push({ id: p.id, q: p.q, a: ans ? ans[1] : null, tier, pts });
-    $("score").textContent = `${total} PTS`;
-    renderDots($("dots"), picks, -1);
+    renderPips(-1);
     setClimb(total, pts > 0 ? tier : false);
-    const wait = tier >= 4 ? 2300 : 1700;
-    advanceT = setTimeout(advanceNow, wait);
+    $("answer").disabled = true; $("answer").blur();
+    $("answerBar").classList.add("hidden"); $("nextBar").classList.remove("hidden");
+    $("nextBtn").innerHTML = qi + 1 < TODAY.length ? "▲ Climb <kbd>ENTER</kbd>" : "▲ See your climb <kbd>ENTER</kbd>";
+    setTimeout(() => $("nextBtn").focus({ preventScroll: true }), 50);
   }
   document.addEventListener("keydown", e => {
-    if (e.key === "Enter" && locked && !$("play").classList.contains("hidden")) { e.preventDefault(); advanceNow(); }
+    if (e.key === "Enter" && locked && !$("play").classList.contains("hidden") && e.target !== $("nextBtn")) { e.preventDefault(); next(); }
   });
-  $("fx").addEventListener("click", () => { if (locked) advanceNow(); });
-  function advanceNow() {
-    if (!locked || advanceT === null) return;
-    clearTimeout(advanceT); advanceT = null;
+  $("nextBtn").onclick = () => next();
+  function next() {
+    if (!locked) return;
+    locked = false;
+    Sound.click();
     qi++;
     if (qi < TODAY.length) return ask();
     const rec = { total, picks, name: playerName };
-    if (!practice && !store.days[DAY]) { store.days[DAY] = rec; save(); submitPlay(rec).then(() => loadBoard(rec)); }
+    if (!practice && !store.days[DAY]) { store.days[DAY] = rec; save(); submitPlay(rec).then(() => { loadBoard(rec); fillStanding(rec); }); }
     showEnd(rec, true);
   }
 
-  // ---------- End ----------
-  function rankFor(t) {
+  // ---------- Results ----------
+  function rankLine(t) {
     const f = t / MAX;
-    if (f >= .7) return "You touched the A. Legendary Sun Devil.";
+    if (f >= .7) return "You touched the A. Legendary.";
     if (f >= .5) return "Near the summit. Deep cuts only.";
-    if (f >= .3) return "Halfway up the butte. Solid.";
+    if (f >= .3) return "Halfway up the butte. Solid climb.";
     if (f >= .15) return "On the trail. Keep climbing.";
     return "Still at the trailhead. Hydrate and try tomorrow.";
   }
@@ -561,49 +650,84 @@ const SUPABASE_ANON_KEY = "sb_publishable_s8skDK1jzPvBGFzDrMBeVg_hkZia6F8";
     let streak = 0; for (let d = TODAY_NUM; store.days[d]; d--) streak++;
     return { played, best, avg, streak };
   }
-  function promptOf(pick) { return byId[pick.id] || BANK.find(p => p.q === pick.q); }
-  function showEnd(rec, fresh) {
-    $("howto").open = false;
-    $("start").classList.add("hidden"); $("play").classList.add("hidden"); $("end").classList.remove("hidden");
-    document.body.classList.remove("playing"); updateFocus();
-    $("boardCard").classList.toggle("hidden", practice);
-    if (!practice) loadBoard(rec);
-    if (fresh) Sound.finish();
-    setClimb(rec.total, fresh ? 4 : false);
-    $("endTitle").textContent = `SUN DEVIL SUMMIT #${DAY}` + (practice ? " · PRACTICE" : "");
-    $("final").textContent = `${rec.total} pts`;
-    $("rank").textContent = rankFor(rec.total);
-    renderDots($("endDots"), rec.picks, -1);
-    $("list").innerHTML = rec.picks.map(pk => {
-      const p = promptOf(pk);
-      const all = p ? p.answers.map(a => ({ a, pts: pointsFor(p, a), pct: crowdPct(p, a) })).sort((x, y) => y.pts - x.pts)
-        .map(({ a, pts, pct }) => `<span class="${a[1] === pk.a ? "you" : ""}" style="border-color:${TIER_HEX[tierFromPts(pts)]}">${esc(a[1])} · ${pts}${pct !== null ? ` (${pct}%)` : ""}</span>`).join("") : "";
-      return `<details class="pr" style="--c:${TIER_HEX[pk.tier]}"><summary><span class="q">${esc(pk.q)}</span><span class="mine">${pk.a ? esc(pk.a) : "Time's up"} · ${pk.pts}</span></summary><div class="all">${all}</div></details>`;
-    }).join("");
-    const s = computeStats();
-    $("stats").innerHTML = [["Played", s.played], ["Streak", s.streak], ["Best", s.best], ["Avg", s.avg]]
-      .map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join("");
-    const pct = Math.round(rec.total / MAX * 100);
-    const text = `Sun Devil Summit #${DAY} 🔱\n${rec.picks.map(p => TIER_EMOJI[p.tier]).join("")}\n${rec.total} pts · ${pct}% up A Mountain`;
-    $("shareText").textContent = text;
-    $("share").onclick = async () => {
-      try { await navigator.clipboard.writeText(text + "\n" + location.origin + location.pathname); $("copied").textContent = "Copied!"; }
-      catch { $("copied").textContent = "Select the text above to copy."; }
+  async function fillStanding(rec) {
+    const scores = await loadScores();
+    if (!scores || !scores.length) { $("resTop").textContent = rankLine(rec.total); return; }
+    const below = scores.filter(s => s < rec.total).length;
+    const pct = Math.round(100 * below / Math.max(1, scores.length - 1 || 1));
+    $("resTop").textContent = scores.length < 2 ? "You're the first climber today!" : `Better than ${Math.min(100, pct)}% of today's climbers`;
+    const bins = 28, counts = Array(bins).fill(0), w = MAX / bins;
+    scores.forEach(s => counts[Math.min(bins - 1, Math.floor(s / w))]++);
+    const top = Math.max(...counts), you = Math.min(bins - 1, Math.floor(rec.total / w));
+    $("hist").innerHTML = counts.map((c, i) => `<i class="${i === you ? "you" : ""}" style="height:${Math.max(2, c / top * 100)}%"></i>`).join("");
+    $("histYou").textContent = `YOU: ${rec.total}`;
+    $("stand").classList.remove("hidden");
+  }
+  function drawer(pk, p) {
+    const all = p.answers.map(a => { const pts = pointsFor(p, a); return { a, pts, tier: tierFromPts(pts), pct: crowdPct(p, a) }; }).sort((x, y) => y.pts - x.pts || x.a[1].localeCompare(y.a[1]));
+    const counts = [0, 0, 0, 0, 0, 0]; all.forEach(x => counts[x.tier]++);
+    const chips = [`<button class="on" data-t="all">All ${all.length}</button>`].concat([5, 4, 3, 2, 1].filter(t => counts[t])
+      .map(t => `<button data-t="${t}" style="--c:${TIER_HEX[t]}">${TIER_NAME[t]} ${counts[t]}</button>`)).join("");
+    const el = document.createElement("div"); el.className = "drawer";
+    el.innerHTML = `<div class="chips">${chips}</div><input type="text" placeholder="Search all answers…" aria-label="Search all answers"><div class="alist"></div>`;
+    let filter = "all", q = "";
+    const draw = () => {
+      const rows = all.filter(x => (filter === "all" || x.tier === +filter) && (!q || norm(x.a.slice(1).join(" ")).includes(q)));
+      el.querySelector(".alist").innerHTML = rows.length ? rows.map(x => {
+        const [name, note] = split(x.a[1]);
+        return `<div class="${x.a[1] === pk.a ? "you" : ""}" style="--c:${TIER_HEX[x.tier]}"><b>${esc(name)}${x.a[1] === pk.a ? " · YOU" : ""}${note ? `<em>${esc(note)}</em>` : ""}</b><span>+${x.pts}${x.pct !== null ? `<small>${x.pct}% said it</small>` : `<small>${TIER_NAME[x.tier]}</small>`}</span></div>`;
+      }).join("") : `<span class="none">No answers match.</span>`;
     };
+    el.querySelector(".chips").onclick = e => { const b = e.target.closest("button"); if (!b) return; filter = b.dataset.t; el.querySelectorAll(".chips button").forEach(x => x.classList.toggle("on", x === b)); draw(); };
+    el.querySelector("input").oninput = e => { q = norm(e.target.value); draw(); };
+    draw();
+    return el;
+  }
+  function showEnd(rec, fresh) {
+    mode("end");
+    scrollTo(0, 0);
+    if (fresh) Sound.finish(rec.total / MAX);
+    setClimb(rec.total, fresh ? (rec.total / MAX >= .5 ? 5 : 3) : false, !fresh);
+    $("resTop").textContent = practice ? "Replay · unranked" : rankLine(rec.total);
+    $("resKick").textContent = `FORKRILLION #${DAY} · ${dateOf(DAY).toUpperCase()}${practice ? " · REPLAY" : ""}`;
+    $("resScore").innerHTML = `${rec.total}<span>PTS</span>`;
+    $("resFt").textContent = `${ftFor(rec.total)} / ${FT} FT`;
+    $("rows").innerHTML = "";
+    rec.picks.forEach(pk => {
+      const p = byId[pk.id] || BANK.find(x => x.q === pk.q);
+      const row = document.createElement("div"); row.className = "prow";
+      const [name] = pk.a ? split(pk.a) : ["—"];
+      row.innerHTML = `<button aria-expanded="false"><div><div class="pq">${esc(pk.q)}</div><div class="pa">${esc(name)}</div></div>
+        <div class="badge ${pk.tier ? "" : "off"}" style="--c:${TIER_HEX[pk.tier]}">${pk.tier ? "" : "✕ "}${TIER_NAME[pk.tier]}<b>+${pk.pts}</b></div></button>`;
+      const btn = row.firstElementChild;
+      btn.onclick = () => {
+        const open = row.classList.toggle("open"); btn.setAttribute("aria-expanded", open);
+        if (open && p) row.appendChild(drawer(pk, p)); else row.querySelector(".drawer")?.remove();
+        Sound.click();
+      };
+      $("rows").appendChild(row);
+    });
+    const s = computeStats();
+    $("stats").innerHTML = [["PLAYED", s.played], ["STREAK", s.streak], ["BEST", s.best], ["AVG", s.avg]].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join("");
+    const text = `Forkrillion #${DAY} 🔱\n${rec.picks.map(p => TIER_EMOJI[p.tier]).join("")}\n${rec.total} pts · ${ftFor(rec.total)}/${FT} ft up A Mountain`;
+    $("share").onclick = async () => {
+      const full = text + "\n" + location.origin + location.pathname;
+      try { if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ text: full }); else { await navigator.clipboard.writeText(full); $("copied").textContent = "Copied to clipboard!"; } }
+      catch { $("copied").textContent = text; }
+    };
+    $("board2").classList.toggle("hidden", practice);
+    if (!practice) { loadBoard(rec); if (!fresh) fillStanding(rec); }
     countdown();
   }
-  $("practiceBtn").onclick = () => {
-    let d; do { d = 1 + Math.floor(Math.random() * Math.max(TODAY_NUM + 6, 10)); } while (d === DAY);
-    location.search = `?practice&day=${d}`;
-  };
+  $("homeBtn").onclick = () => { if (DAY !== TODAY_NUM) location.search = ""; else { mode("home"); setClimb(store.days[DAY] ? store.days[DAY].total : 0, false, true); } };
   function countdown() {
     const n = azNow();
-    const next = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1);
-    const ms = next - n.getTime();
-    const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60e3);
-    $("nextIn").textContent = `New prompts in ${h}h ${m}m (midnight Arizona time)`;
+    const ms = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime();
+    $("nextIn").textContent = `NEW PROMPTS IN ${Math.floor(ms / 3600e3)}H ${Math.floor(ms % 3600e3 / 60e3)}M · MIDNIGHT ARIZONA TIME`;
     clearTimeout(countdown.t); countdown.t = setTimeout(countdown, 30e3);
   }
+  // A new day started while the page was open: reload so everyone moves to the new prompts together.
+  setInterval(() => { if (realDay() !== TODAY_NUM && !document.body.classList.contains("playing")) location.reload(); }, 60e3);
   function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 })();
 </script>

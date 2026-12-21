@@ -1,98 +1,122 @@
-// Sun Devil Summit: 8-bit game-day sounds, all synthesized in the browser (no audio files, nothing copied).
-// Chiptune notes, a marching drumline, a stadium crowd roar and a referee's whistle.
-window.makeSound = (isMuted) => {
-  let ctx = null, master = null, noiseBuf = null;
-  function ac() {
-    if (!ctx) {
-      const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-      ctx = new C();
-      const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
-      master = ctx.createGain(); master.gain.value = .9;
-      master.connect(comp).connect(ctx.destination);
-      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
-      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    }
-    if (ctx.state === "suspended") ctx.resume();
-    return ctx;
+// Forkrillion sounds: soft 8-bit game-day audio, synthesized in the browser (no recordings, no copyrighted clips).
+// Marimba and bell tones for answers, a gentle brass fanfare and drumline for the rarest answers,
+// and a stadium crowd swell for the finish. Everything runs through a little reverb so nothing sounds harsh.
+window.makeSound = function (isMuted) {
+  let ac = null, out = null, wet = null, noise = null;
+  const N = n => 440 * Math.pow(2, (n - 69) / 12);          // MIDI note -> Hz
+  function ctx() {
+    if (ac) return ac;
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3;
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 7500;
+    out = ac.createGain(); out.gain.value = .5;
+    out.connect(lp); lp.connect(comp); comp.connect(ac.destination);
+    // small hall reverb from a decaying noise impulse
+    const len = ac.sampleRate * 1.6, ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    const conv = ac.createConvolver(); conv.buffer = ir;
+    wet = ac.createGain(); wet.gain.value = .22; wet.connect(conv); conv.connect(lp);
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const nd = noise.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    return ac;
   }
-  const ok = () => !isMuted() && ac();
-  const N = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98, C7: 2093 };
-
-  function note(f, at, dur, { type = "square", vol = .09, slide = 0 } = {}) {
-    const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + dur);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008);
-    g.gain.setValueAtTime(vol, t + dur * .6); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(g).connect(master); o.start(t); o.stop(t + dur + .03);
+  const go = () => !isMuted() && ctx();
+  function env(g, t, a, peak, dur) {
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   }
-  function noise(at, dur, { vol = .2, type = "bandpass", freq = 1000, q = 1, attack = .005, curve = null } = {}) {
-    const t = ctx.currentTime + at, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = noiseBuf; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q;
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack);
-    if (curve) curve(g.gain, t, dur, vol); else g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + dur + .05);
+  function route(node, send = 1) { node.connect(out); if (send) { const s = ac.createGain(); s.gain.value = send; node.connect(s); s.connect(wet); } }
+  // marimba: sine + quickly fading upper partials
+  function marimba(n, t, vol = .25, dur = .6) {
+    const f = N(n);
+    [[1, vol, dur], [3.98, vol * .35, dur * .25], [10, vol * .08, .05]].forEach(([m, v, d]) => {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f * m;
+      env(g, t, .004, v, d); o.connect(g); route(g, .8); o.start(t); o.stop(t + d + .05);
+    });
   }
-  // Drumline
-  function kick(at, vol = .5) {
-    const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
-    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .14);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + .18);
-    o.connect(g).connect(master); o.start(t); o.stop(t + .2);
+  // bell: bright, longer, inharmonic shimmer
+  function bell(n, t, vol = .12, dur = 1.2) {
+    const f = N(n);
+    [[1, vol, dur], [2.76, vol * .4, dur * .5], [5.4, vol * .2, dur * .3]].forEach(([m, v, d]) => {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = f * m;
+      env(g, t, .003, v, d); o.connect(g); route(g, 1.2); o.start(t); o.stop(t + d + .05);
+    });
   }
-  function snare(at, vol = .22) { noise(at, .12, { vol, freq: 1800, q: .7 }); note(190, at, .06, { type: "triangle", vol: vol * .5 }); }
-  function roll(at, n, gap = .045, vol = .12) { for (let i = 0; i < n; i++) snare(at + i * gap, vol * (0.6 + i / n * .6)); }
-  // Stadium crowd: filtered noise that swells and fades
-  function crowd(at, dur, vol = .12) {
-    noise(at, dur, { vol, freq: 900, q: .5, attack: .25, curve: (gn, t, d, v) => { gn.setValueAtTime(v, t + d * .45); gn.exponentialRampToValueAtTime(.0001, t + d); } });
-    noise(at + .05, dur * .8, { vol: vol * .5, freq: 2400, q: 1.2, attack: .3, curve: (gn, t, d, v) => { gn.setValueAtTime(v, t + d * .4); gn.exponentialRampToValueAtTime(.0001, t + d); } });
+  // soft brass: detuned saws through a swelling low-pass
+  function brass(n, t, dur = .4, vol = .09) {
+    const f = N(n), lp = ac.createBiquadFilter(), g = ac.createGain();
+    lp.type = "lowpass"; lp.Q.value = 2;
+    lp.frequency.setValueAtTime(f * 1.2, t); lp.frequency.linearRampToValueAtTime(f * 5, t + .08); lp.frequency.exponentialRampToValueAtTime(f * 2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .05); g.gain.setValueAtTime(vol, t + dur * .7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + .15);
+    for (const det of [-6, 6]) { const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.detune.value = det; o.connect(lp); o.start(t); o.stop(t + dur + .2); }
+    lp.connect(g); route(g, .9);
   }
-  function pop(at) { noise(at, .25, { vol: .18, type: "lowpass", freq: 1400 }); }
+  function hit(t, { freq = 1800, q = 1, dur = .12, vol = .2, type = "bandpass" } = {}) {
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noise; f.type = type; f.frequency.value = freq; f.Q.value = q;
+    env(g, t, .003, vol, dur); s.connect(f); f.connect(g); route(g, .5); s.start(t); s.stop(t + dur + .05);
+  }
+  function kick(t, vol = .35) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine";
+    o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + .14);
+    env(g, t, .003, vol, .22); o.connect(g); route(g, .2); o.start(t); o.stop(t + .3);
+  }
+  const snare = (t, vol = .14) => hit(t, { freq: 2200, q: .8, dur: .13, vol });
+  function crowd(t, dur = 1.8, vol = .1) {
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noise; s.loop = true; f.type = "bandpass"; f.frequency.value = 1100; f.Q.value = .5;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .35); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); route(g, 1); s.start(t); s.stop(t + dur + .1);
+  }
 
   return {
-    unlock: ac,
-    // Drumroll + "let's go" rise
-    start() { if (!ok()) return; roll(0, 6); kick(.28); note(N.G4, .28, .1); note(N.C5, .38, .1); note(N.E5, .48, .1); note(N.G5, .58, .22); },
-    // Correct answer: a coin "ding", plus more celebration the rarer it is
+    unlock() { const c = ctx(); if (c && c.state === "suspended") c.resume(); },
+    click() { if (!go()) return; marimba(96, ac.currentTime, .06, .08); },
+    start() {
+      if (!go()) return; const t = ac.currentTime + .03;
+      for (let i = 0; i < 8; i++) snare(t + i * .045, .03 + i * .012);
+      kick(t + .38);
+      [67, 72, 76, 79].forEach((n, i) => marimba(n, t + .38 + i * .09, .2));
+      bell(84, t + .74, .08);
+    },
+    // tier 1 = common ... 5 = 1 in a Forkrillion
     correct(tier) {
-      if (!ok()) return;
-      note(N.B5, 0, .07); note(N.E6, .07, .22);                                  // coin
-      const arp = [N.C5, N.E5, N.G5, N.C6, N.E6, N.G6];
-      for (let i = 0; i < tier; i++) note(arp[i], .16 + i * .06, .14, { type: "triangle", vol: .08 });
-      if (tier >= 3) { kick(.16); snare(.28); }
-      if (tier >= 4) {                                                            // fight-song-style fanfare (original)
-        const b = .5;
-        [[N.C5, 0, .12], [N.C5, .14, .12], [N.E5, .28, .12], [N.G5, .42, .3], [N.E5, .76, .12], [N.G5, .9, .5]].forEach(([f, a, d]) => { note(f, b + a, d, { vol: .08 }); note(f / 2, b + a, d, { type: "triangle", vol: .07 }); });
-        kick(b); snare(b + .28); kick(b + .42); roll(b + .76, 5); kick(b + .9, .6);
-        crowd(.35, 1.8, tier >= 5 ? .16 : .1);
+      if (!go()) return; const t = ac.currentTime + .02;
+      bell(88, t, .07, .5); bell(95, t + .06, .06, .6);                       // the "got it" sparkle
+      const arp = [[72], [72, 79], [72, 76, 79], [72, 76, 79, 84], [72, 76, 79, 84, 88]][Math.max(0, tier - 1)];
+      arp.forEach((n, i) => marimba(n, t + .1 + i * .075, .2));
+      if (tier >= 3) kick(t + .1, .22);
+      if (tier >= 4) {
+        const s = t + .1 + arp.length * .075;
+        snare(s, .1); snare(s + .08, .12); kick(s + .16);
+        [[67, 0, .18], [72, .18, .18], [76, .36, .55]].forEach(([n, d, l]) => brass(n, s + .16 + d, l));
+        brass(64, s + .52, .55, .06); brass(60, s + .52, .55, .05);
+        crowd(s + .2, 1.6, tier >= 5 ? .09 : .05);
       }
-      if (tier >= 5) { note(N.C7, 1.45, .4, { type: "triangle", vol: .06 }); pop(1.2); pop(1.45); pop(1.7); }
+      if (tier >= 5) { const s = t + .9; [96, 100, 103, 108].forEach((n, i) => bell(n, s + i * .07, .05, .9)); hit(s, { freq: 6000, q: .4, dur: 1.2, vol: .05, type: "highpass" }); }
     },
-    // Wrong guess: a low "bonk"
-    wrong() { if (!ok()) return; note(196, 0, .09, { vol: .07 }); note(147, .08, .16, { vol: .07, slide: .8 }); },
-    // Final seconds: woodblock tick
-    tick() { if (!ok()) return; note(1600, 0, .04, { type: "triangle", vol: .06 }); note(800, 0, .03, { type: "square", vol: .02 }); },
-    // Time's up: referee's whistle, two blasts
+    wrong() {
+      if (!go()) return; const t = ac.currentTime;
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle";
+      o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(150, t + .16);
+      env(g, t, .005, .14, .2); o.connect(g); route(g, .3); o.start(t); o.stop(t + .25);
+    },
+    tick(sec) { if (!go()) return; marimba(sec <= 2 ? 91 : 86, ac.currentTime, .08, .07); },
     timeout() {
-      if (!ok()) return;
-      for (const at of [0, .3]) {
-        const t = ctx.currentTime + at, o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain();
-        o.type = "sine"; o.frequency.value = 2900; lfo.frequency.value = 38; lg.gain.value = 90;
-        lfo.connect(lg).connect(o.frequency);
-        const d = at ? .45 : .2;
-        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.1, t + .02); g.gain.setValueAtTime(.1, t + d - .04); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-        o.connect(g).connect(master); o.start(t); lfo.start(t); o.stop(t + d + .02); lfo.stop(t + d + .02);
-        noise(at, d, { vol: .03, freq: 3000, q: 2 });
-      }
-      note(N.E4, .8, .14, { vol: .05 }); note(N.C4, .94, .3, { vol: .05, slide: .9 });
+      if (!go()) return; const t = ac.currentTime;
+      [67, 64, 60].forEach((n, i) => marimba(n, t + i * .14, .16, .5));
+      hit(t + .42, { freq: 300, q: .7, dur: .25, vol: .06, type: "lowpass" });
     },
-    // End of the climb: drumline cadence, fanfare and the crowd
-    finish() {
-      if (!ok()) return;
-      [0, .2, .4].forEach(a => { kick(a); snare(a + .1, .16); }); roll(.6, 8, .04, .14);
-      const b = .95;
-      [[N.G4, 0, .14], [N.C5, .16, .14], [N.E5, .32, .14], [N.G5, .48, .3], [N.E5, .82, .14], [N.G5, .98, .14], [N.C6, 1.14, .7]].forEach(([f, a, d]) => { note(f, b + a, d, { vol: .085 }); note(f * .75, b + a, d, { type: "triangle", vol: .06 }); });
-      kick(b + 1.14, .6); snare(b + 1.14);
-      crowd(.9, 2.6, .13);
+    // frac = how far up the mountain (0..1)
+    finish(frac = .5) {
+      if (!go()) return; const t = ac.currentTime + .05;
+      for (let i = 0; i < 4; i++) { kick(t + i * .2, .22); snare(t + i * .2 + .1, .1); }
+      const s = t + .85;
+      const mel = frac >= .5 ? [[67, 0, .16], [72, .16, .16], [76, .32, .16], [79, .48, .3], [76, .82, .14], [79, .98, .7]] : [[67, 0, .2], [72, .2, .2], [76, .4, .6]];
+      mel.forEach(([n, d, l]) => brass(n, s + d, l, .08));
+      const end = s + mel[mel.length - 1][1];
+      [60, 64, 67].forEach(n => brass(n, end, .7, .04));
+      bell(84, end, .06, 1.4);
+      if (frac >= .25) crowd(s, 2.4, .05 + frac * .07);
     },
   };
 };
