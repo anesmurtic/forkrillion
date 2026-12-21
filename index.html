@@ -73,8 +73,9 @@
 
   /* Leaderboard box */
   .board { width: min(420px, 100%); margin-top: 12px; background: var(--panel); border: 2px solid var(--line); padding: 10px 12px; text-align: left; }
-  .board h3 { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 8px; font: 700 10px var(--sk); letter-spacing: .14em; color: var(--gold); }
-  .board h3 span:last-child { color: var(--cream); opacity: .7; }
+  .board h3 { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,198,39,.25); font: 700 10px var(--sk); letter-spacing: .16em; color: var(--gold); white-space: nowrap; }
+  .board .count { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.1); font: 700 9px var(--sk); letter-spacing: .16em; opacity: .65; }
+  .board .count:empty { display: none; }
   .board ol { list-style: none; margin: 0; padding: 0; counter-reset: r; display: grid; gap: 2px; font-size: 13px; }
   .board li { display: grid; grid-template-columns: 2em 1fr auto; gap: 6px; padding: 3px 6px; }
   .board li::before { counter-increment: r; content: counter(r) "."; opacity: .6; }
@@ -207,7 +208,6 @@
 <section class="home" id="home">
   <div class="logo" aria-label="Forkrillion">FORKRILLION</div>
   <div class="sub">THE A MOUNTAIN CLIMB</div>
-  <div class="tag">7 ASU prompts · 25 seconds each · rarer answers climb higher</div>
   <button class="howBtn" id="howBtn" aria-expanded="false">▸ How to play</button>
   <div class="rules hidden" id="rules">
     <ul>
@@ -231,7 +231,7 @@
     <button class="gold bigBtn" id="seeResults">See my results</button>
     <button class="bigBtn" id="replayToday">Replay today (unranked)</button></div>
   <div class="meta" id="meta"></div>
-  <div class="board" id="board"><h3><span>LEADERBOARD · TODAY</span><span id="climbers"></span></h3><ol id="boardList"><li class="empty">Loading…</li></ol></div>
+  <div class="board" id="board"><h3>LEADERBOARD · TODAY</h3><ol id="boardList"><li class="empty">Loading…</li></ol><div class="count" id="climbers"></div></div>
 </section>
 
 <!-- PLAY -->
@@ -263,7 +263,7 @@
       <div class="nextIn" id="nextIn"></div>
     </div>
   </div>
-  <div class="board" id="board2"><h3><span>LEADERBOARD · TODAY</span><span id="climbers2"></span></h3><ol id="boardList2"></ol></div>
+  <div class="board" id="board2"><h3>LEADERBOARD · TODAY</h3><ol id="boardList2"></ol><div class="count" id="climbers2"></div></div>
 </section>
 
 <!-- PAST CLIMBS -->
@@ -447,7 +447,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_s8skDK1jzPvBGFzDrMBeVg_hkZia6F8";
         if (me) marked = true;
         return `<li class="${me ? "me" : ""}"><span>${esc(x.name)}</span><span>${x.score} pts</span></li>`;
       }).join("") : `<li class="empty">No climbers yet today. Be the first!</li>`,
-      total ? `${total} CLIMBER${total === "1" ? "" : "S"}` : "");
+      total ? `${total} CLIMBER${total === "1" ? "" : "S"} TODAY` : "");
     } catch (e) { put(`<li class="empty">Couldn't load the leaderboard. Try again in a bit.</li>`, ""); }
   }
   async function loadScores() {
