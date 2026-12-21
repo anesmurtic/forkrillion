@@ -228,7 +228,8 @@
     <button class="gold bigBtn" id="go">▲ Start today's climb <kbd>ENTER</kbd></button>
   </div>
   <div class="doneNote hidden" id="doneNote">You already climbed today. Come back after midnight (Arizona time) for new prompts.
-    <button class="gold bigBtn" id="seeResults">See my results</button></div>
+    <button class="gold bigBtn" id="seeResults">See my results</button>
+    <button class="bigBtn" id="replayToday">Replay today (unranked)</button></div>
   <div class="meta" id="meta"></div>
   <div class="board" id="board"><h3><span>LEADERBOARD · TODAY</span><span id="climbers"></span></h3><ol id="boardList"><li class="empty">Loading…</li></ol></div>
 </section>
@@ -315,7 +316,9 @@ const SUPABASE_ANON_KEY = "sb_publishable_s8skDK1jzPvBGFzDrMBeVg_hkZia6F8";
   const asked = parseInt(params.get("day"), 10);
   // Only past days can be replayed, so nobody can peek at today's or a future day's prompts.
   const DAY = asked >= 1 && asked < TODAY_NUM ? asked : TODAY_NUM;
-  const practice = DAY !== TODAY_NUM || (LOCAL && params.has("test"));
+  // Unranked replay of today: only for players who already finished their scored climb (so nobody can peek first).
+  const playedToday = (() => { try { return !!((JSON.parse(localStorage.getItem("sds-v1")) || {}).days || {})[TODAY_NUM]; } catch { return false; } })();
+  const practice = DAY !== TODAY_NUM || (params.has("test") && (LOCAL || playedToday));
 
   // ---------- Daily prompts: same 7 for everyone, all day ----------
   // Locked days come from schedule.js. Later days are picked in order from the active prompts:
@@ -512,6 +515,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_s8skDK1jzPvBGFzDrMBeVg_hkZia6F8";
     setClimb(store.days[DAY].total, false, true);
   }
   $("seeResults").onclick = () => { Sound.unlock(); showEnd(store.days[DAY], false); };
+  $("replayToday").onclick = () => { location.search = "?test"; };
   $("name").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("go").click(); } });
   loadBoard();
   const crowdReady = loadCrowd();
@@ -719,7 +723,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_s8skDK1jzPvBGFzDrMBeVg_hkZia6F8";
     if (!practice) { loadBoard(rec); if (!fresh) fillStanding(rec); }
     countdown();
   }
-  $("homeBtn").onclick = () => { if (DAY !== TODAY_NUM) location.search = ""; else { mode("home"); setClimb(store.days[DAY] ? store.days[DAY].total : 0, false, true); } };
+  $("homeBtn").onclick = () => { if (practice) location.search = ""; else { mode("home"); setClimb(store.days[DAY] ? store.days[DAY].total : 0, false, true); } };
   function countdown() {
     const n = azNow();
     const ms = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime();
