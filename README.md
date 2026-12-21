@@ -6,13 +6,13 @@ Unofficial fan-made game. Not affiliated with or endorsed by Arizona State Unive
 
 ## How it works
 
-- Everything is in `index.html`: the art, the game and the prompt bank.
+- `index.html`: the page and game logic. `prompts.js`: the prompt bank. `scene.js`: the full-screen pixel-art A Mountain backdrop. `sounds.js`: 8-bit game-day sounds, synthesized in the browser.
 - A new set of 7 prompts appears at midnight Arizona time. Each day is numbered from Summit #1 (Dec 21, 2026).
 - Points start from hand-set rarity levels (10 to 100). Once 20 players have answered a prompt, points come from how rare each answer really is among players.
 
 ## Adding prompts
 
-Add an entry to `window.ASU_PROMPTS` in `index.html`:
+Add an entry to `window.ASU_PROMPTS` in `prompts.js`:
 
 ```js
 {
